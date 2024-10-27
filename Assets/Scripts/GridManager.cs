@@ -1,8 +1,14 @@
-using UnityEngine;
 using System.Collections.Generic;
+using UnityEngine;
+using UnityEngine.Rendering;
 
 public class GridManager : MonoBehaviour
 {
+    private static readonly int Mode = Shader.PropertyToID("_Mode");
+    private static readonly int SrcBlend = Shader.PropertyToID("_SrcBlend");
+    private static readonly int DstBlend = Shader.PropertyToID("_DstBlend");
+    private static readonly int ZWrite = Shader.PropertyToID("_ZWrite");
+
     public GameObject blockPrefab;     // 方块的预制体
     public int gridWidth = 5;          // 网格的宽度
     public int gridHeight = 5;         // 网格的高度
@@ -10,9 +16,9 @@ public class GridManager : MonoBehaviour
     public float blockSpacing = 1.1f;  // 方块之间的间隔
     public int mineCount = 10;         // 地雷数量
 
-    private List<GameObject> blocks = new List<GameObject>(); // 存储所有方块
-    private Dictionary<GameObject, int> mineCounts = new Dictionary<GameObject, int>(); // 相邻地雷数量
-    private bool isGameOver = false;
+    private List<GameObject> _blocks = new List<GameObject>(); // 存储所有方块
+    private Dictionary<GameObject, int> _mineCounts = new Dictionary<GameObject, int>(); // 相邻地雷数量
+    private bool _isGameOver = false;
 
     void Start()
     {
@@ -43,7 +49,7 @@ public class GridManager : MonoBehaviour
                     SetBlockColor(block);
 
                     block.transform.parent = this.transform;
-                    blocks.Add(block);
+                    _blocks.Add(block);
 
                     // 添加点击事件
                     block.AddComponent<BoxCollider>();
@@ -61,10 +67,10 @@ public class GridManager : MonoBehaviour
         {
             Color randomColor = new Color(Random.value, Random.value, Random.value, 0.5f); // 半透明
             blockRenderer.material.color = randomColor;
-            blockRenderer.material.SetFloat("_Mode", 3);
-            blockRenderer.material.SetInt("_SrcBlend", (int)UnityEngine.Rendering.BlendMode.SrcAlpha);
-            blockRenderer.material.SetInt("_DstBlend", (int)UnityEngine.Rendering.BlendMode.OneMinusSrcAlpha);
-            blockRenderer.material.SetInt("_ZWrite", 0);
+            blockRenderer.material.SetFloat(Mode, 3);
+            blockRenderer.material.SetInt(SrcBlend, (int)BlendMode.SrcAlpha);
+            blockRenderer.material.SetInt(DstBlend, (int)BlendMode.OneMinusSrcAlpha);
+            blockRenderer.material.SetInt(ZWrite, 0);
             blockRenderer.material.DisableKeyword("_ALPHATEST_ON");
             blockRenderer.material.EnableKeyword("_ALPHABLEND_ON");
             blockRenderer.material.DisableKeyword("_ALPHAPREMULTIPLY_ON");
@@ -77,8 +83,8 @@ public class GridManager : MonoBehaviour
     {
         for (int i = 0; i < mineCount; i++)
         {
-            int randomIndex = Random.Range(0, blocks.Count);
-            GameObject mineBlock = blocks[randomIndex];
+            int randomIndex = Random.Range(0, _blocks.Count);
+            GameObject mineBlock = _blocks[randomIndex];
             mineBlock.tag = "Mine";
             mineBlock.GetComponent<Renderer>().material.color = Color.red;
         }
@@ -87,21 +93,21 @@ public class GridManager : MonoBehaviour
     // 计算每个方块的相邻地雷数量
     void CalculateAdjacentMines()
     {
-        foreach (GameObject block in blocks)
+        foreach (GameObject block in _blocks)
         {
-            if (block.tag == "Mine")
+            if (block.CompareTag("Mine"))
             {
-                mineCounts[block] = -1; // 地雷标记为-1
+                _mineCounts[block] = -1; // 地雷标记为-1
             }
             else
             {
                 int count = 0;
                 foreach (GameObject neighbor in GetNeighbors(block))
                 {
-                    if (neighbor.tag == "Mine")
+                    if (neighbor.CompareTag("Mine"))
                         count++;
                 }
-                mineCounts[block] = count;
+                _mineCounts[block] = count;
             }
         }
     }
@@ -112,7 +118,7 @@ public class GridManager : MonoBehaviour
         List<GameObject> neighbors = new List<GameObject>();
         Vector3 pos = block.transform.position;
 
-        foreach (GameObject other in blocks)
+        foreach (GameObject other in _blocks)
         {
             if (other != block && Vector3.Distance(pos, other.transform.position) < blockSpacing * 1.5f)
                 neighbors.Add(other);
@@ -123,16 +129,16 @@ public class GridManager : MonoBehaviour
     // 响应点击事件
     public void OnBlockClicked(GameObject block)
     {
-        if (isGameOver) return;
+        if (_isGameOver) return;
 
-        if (block.tag == "Mine")
+        if (block.CompareTag("Mine"))
         {
             ExplodeAllMines();
             Debug.Log("Game Over");
         }
         else
         {
-            int adjacentMines = mineCounts[block];
+            int adjacentMines = _mineCounts[block];
             block.SetActive(false); // 移除方块
             ShowMineCount(block.transform.position, adjacentMines);
         }
@@ -141,12 +147,12 @@ public class GridManager : MonoBehaviour
     // 显示所有地雷并游戏结束
     void ExplodeAllMines()
     {
-        foreach (GameObject block in blocks)
+        foreach (GameObject block in _blocks)
         {
-            if (block.tag == "Mine")
+            if (block.CompareTag("Mine"))
                 ExplodeBlock(block);
         }
-        isGameOver = true;
+        _isGameOver = true;
     }
 
     // 设置地雷爆炸效果

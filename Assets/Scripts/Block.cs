@@ -2,15 +2,15 @@ using UnityEngine;
 
 public class Block : MonoBehaviour
 {
-    private GridManager gridManager;
+    private GridManager _gridManager;
 
     public void Initialize(GridManager manager)
     {
-        gridManager = manager;
+        _gridManager = manager;
     }
 
     private void OnMouseDown()
     {
-        gridManager.OnBlockClicked(gameObject);
+        _gridManager.OnBlockClicked(gameObject);
     }
 }

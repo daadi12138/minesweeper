@@ -18,14 +18,14 @@ public class CameraController : MonoBehaviour
     public float yMinLimit = -80f;
     public float yMaxLimit = 80f;
 
-    private float x = 0.0f;
-    private float y = 0.0f;
+    private float _x = 0.0f;
+    private float _y = 0.0f;
 
     void Start()
     {
         Vector3 angles = transform.eulerAngles;
-        x = angles.y;
-        y = angles.x;
+        _x = angles.y;
+        _y = angles.x;
     }
 
     void Update()
@@ -33,8 +33,8 @@ public class CameraController : MonoBehaviour
         // 鼠标左键旋转
         if (Input.GetMouseButton(0))
         {
-            x += Input.GetAxis("Mouse X") * xSpeed * Time.deltaTime;
-            y -= Input.GetAxis("Mouse Y") * ySpeed * Time.deltaTime;
+            _x += Input.GetAxis("Mouse X") * xSpeed * Time.deltaTime;
+            _y -= Input.GetAxis("Mouse Y") * ySpeed * Time.deltaTime;
         }
 
         // 鼠标滚轮缩放
@@ -49,8 +49,8 @@ public class CameraController : MonoBehaviour
     {
         if (target)
         {
-            y = ClampAngle(y, yMinLimit, yMaxLimit); // 限制垂直角度避免反转
-            Quaternion rotation = Quaternion.Euler(y, x, 0); // 计算旋转
+            _y = ClampAngle(_y, yMinLimit, yMaxLimit); // 限制垂直角度避免反转
+            Quaternion rotation = Quaternion.Euler(_y, _x, 0); // 计算旋转
             Vector3 desiredPosition = rotation * new Vector3(0.0f, 0.0f, -distance) + target.position;
 
             // 平滑调整相机位置和旋转
