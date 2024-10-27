@@ -169,6 +169,7 @@ MonoBehaviour:
   gridHeight: 1
   gridDepth: 5
   blockSpacing: 2
+  mineCount: 5
 --- !u!1 &705507993
 GameObject:
   m_ObjectHideFlags: 0
