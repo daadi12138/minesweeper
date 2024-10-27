@@ -6,6 +6,8 @@ EditorBuildSettings:
   serializedVersion: 2
   m_Scenes: []
   m_configObjects:
+    com.unity.adaptiveperformance.loader_settings: {fileID: 11400000, guid: 7a93e033869dd401091894404c90b0ac,
+      type: 2}
     com.unity.adaptiveperformance.simulator.provider_settings: {fileID: 11400000,
       guid: 86336b66204f3438d83b6b8fb360dd2e, type: 2}
   m_UseUCBPForAssetBundles: 0

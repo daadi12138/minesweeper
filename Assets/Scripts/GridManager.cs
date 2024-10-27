@@ -140,7 +140,11 @@ public class GridManager : MonoBehaviour
         {
             int adjacentMines = _mineCounts[block];
             block.SetActive(false); // 移除方块
-            ShowMineCount(block.transform.position, adjacentMines);
+
+            if (adjacentMines > 0)
+            {
+                ShowMineCount(block.transform.position, adjacentMines);
+            }
         }
     }
 
