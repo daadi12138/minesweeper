@@ -16,8 +16,8 @@ public class GridManager : MonoBehaviour
     public float blockSpacing = 1.1f; // 方块之间的间隔
     public int mineCount = 10; // 地雷数量
 
-    private readonly List<GameObject> _blocks = new(); // 存储所有方块
-    private readonly Dictionary<GameObject, int> _mineCounts = new(); // 相邻地雷数量
+    private List<GameObject> _blocks = new(); // 存储所有方块
+    private Dictionary<GameObject, int> _mineCounts = new(); // 相邻地雷数量
     private bool _isGameOver;
 
     private void Start()
