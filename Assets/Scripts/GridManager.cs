@@ -16,8 +16,10 @@ public class GridManager : MonoBehaviour
     public float blockSpacing = 1.1f; // 方块之间的间隔
     public int mineCount = 10; // 地雷数量
     public Material blockMaterial; // 方块材质
+    public GameObject explosionPrefab; // 爆炸效果预制体
 
     private List<GameObject> _blocks = new(); // 存储所有方块
+    private Dictionary<GameObject, List<GameObject>> _neighborsCache = new(); // 缓存邻居方块
     private Dictionary<GameObject, int> _mineCounts = new(); // 相邻地雷数量
     private bool _isGameOver;
 
@@ -54,6 +56,9 @@ public class GridManager : MonoBehaviour
             // 添加点击事件
             block.AddComponent<BoxCollider>();
             block.AddComponent<Block>().Initialize(this);
+            
+            // 缓存邻居
+            _neighborsCache[block] = CalculateNeighbors(block);
         }
     }
 
@@ -90,15 +95,15 @@ public class GridManager : MonoBehaviour
             else
             {
                 var count = 0;
-                foreach (var neighbor in GetNeighbors(block))
+                foreach (var neighbor in _neighborsCache[block])
                     if (neighbor.CompareTag("Mine"))
                         count++;
                 _mineCounts[block] = count;
             }
     }
-
-    // 获取指定方块的相邻方块
-    private List<GameObject> GetNeighbors(GameObject block)
+    
+    // 计算并返回指定方块的邻居
+    private List<GameObject> CalculateNeighbors(GameObject block)
     {
         var neighbors = new List<GameObject>();
         var pos = block.transform.position;
@@ -106,6 +111,7 @@ public class GridManager : MonoBehaviour
         foreach (var other in _blocks)
             if (other != block && Vector3.Distance(pos, other.transform.position) < blockSpacing * 1.5f)
                 neighbors.Add(other);
+
         return neighbors;
     }
 
@@ -121,9 +127,40 @@ public class GridManager : MonoBehaviour
         }
         else
         {
-            var adjacentMines = _mineCounts[block];
-            block.SetActive(false); // 移除方块
+            RevealBlock(block);
         }
+    }
+
+    // 展开空白方块或显示相邻地雷数量
+    private void RevealBlock(GameObject block)
+    {
+        if (!block.activeSelf || _isGameOver) return;
+
+        var adjacentMines = _mineCounts[block];
+        if (adjacentMines == 0)
+        {
+            block.SetActive(false); // 隐藏当前方块
+            foreach (var neighbor in _neighborsCache[block])
+            {
+                RevealBlock(neighbor); // 递归展开相邻空白方块
+            }
+        }
+        else
+        {
+            DisplayMineCount(block, adjacentMines); // 显示相邻地雷数量
+            block.SetActive(false);
+        }
+    }
+
+    // 显示相邻地雷数量
+    private void DisplayMineCount(GameObject block, int count)
+    {
+        var mineText = new GameObject("MineText");
+        var textMesh = mineText.AddComponent<TextMesh>();
+        textMesh.text = count.ToString();
+        textMesh.color = Color.black; // 设置文本颜色
+        mineText.transform.position = block.transform.position;
+        mineText.transform.parent = block.transform;
     }
 
     // 显示所有地雷并游戏结束
@@ -138,6 +175,8 @@ public class GridManager : MonoBehaviour
     // 设置地雷爆炸效果
     private void ExplodeBlock(GameObject block)
     {
-        block.GetComponent<Renderer>().material.color = Color.black; // 可替换为爆炸效果
+        var explosion = Instantiate(explosionPrefab, block.transform.position, Quaternion.identity);
+        Destroy(explosion, 2.0f); // 2秒后销毁爆炸效果
+        block.SetActive(false); // 隐藏被引爆的方块
     }
 }
