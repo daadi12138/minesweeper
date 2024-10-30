@@ -68,7 +68,21 @@ public class GridManager : MonoBehaviour
         var blockRenderer = block.GetComponent<MeshRenderer>();
         if (blockRenderer != null)
         {
-            blockRenderer.material = blockMaterial;
+            // blockRenderer.material = blockMaterial;
+            
+            // 生成随机颜色
+            Color randomColor = new Color(Random.value, Random.value, Random.value, 0.5f); // 半透明
+            blockRenderer.material.color = randomColor;
+
+            // 设置透明材质的渲染模式
+            blockRenderer.material.SetFloat(Mode, 3); // 设置为透明模式
+            blockRenderer.material.SetInt(SrcBlend, (int)BlendMode.SrcAlpha);
+            blockRenderer.material.SetInt(DstBlend, (int)BlendMode.OneMinusSrcAlpha);
+            blockRenderer.material.SetInt(ZWrite, 0);
+            blockRenderer.material.DisableKeyword("_ALPHATEST_ON");
+            blockRenderer.material.EnableKeyword("_ALPHABLEND_ON");
+            blockRenderer.material.DisableKeyword("_ALPHAPREMULTIPLY_ON");
+            blockRenderer.material.renderQueue = 3000;
         }
     }
 
@@ -80,7 +94,7 @@ public class GridManager : MonoBehaviour
             var randomIndex = Random.Range(0, _blocks.Count);
             var mineBlock = _blocks[randomIndex];
             mineBlock.tag = "Mine";
-            mineBlock.GetComponent<MeshRenderer>().material.color = Color.cyan;
+            mineBlock.GetComponent<MeshRenderer>().material.color = Color.black;
         }
     }
 
