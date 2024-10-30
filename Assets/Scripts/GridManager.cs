@@ -1,3 +1,4 @@
+using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.Rendering;
@@ -146,24 +147,33 @@ public class GridManager : MonoBehaviour
     }
 
     // 展开空白方块或显示相邻地雷数量
-    private void RevealBlock(GameObject block)
+    private IEnumerator RevealBlockCoroutine(GameObject block)
     {
-        if (!block.activeSelf || _isGameOver) return;
+        if (!block.activeSelf || _isGameOver) yield break;
 
         var adjacentMines = _mineCounts[block];
-        if (adjacentMines == 0)
+
+        // 如果相邻地雷数量大于0，显示数量并隐藏块
+        if (adjacentMines > 0)
         {
             block.SetActive(false); // 隐藏当前方块
-            foreach (var neighbor in _neighborsCache[block])
-            {
-                RevealBlock(neighbor); // 递归展开相邻空白方块
-            }
         }
         else
         {
-            DisplayMineCount(block, adjacentMines); // 显示相邻地雷数量
-            block.SetActive(false);
+            block.SetActive(false); // 隐藏当前方块
+
+            // 递归展开相邻空白方块
+            foreach (var neighbor in _neighborsCache[block])
+            {
+                yield return RevealBlockCoroutine(neighbor); // 等待下一个方块展开
+                yield return new WaitForSeconds(0.01f); // 延迟，控制逐层展开的速度
+            }
         }
+    }
+
+    private void RevealBlock(GameObject block)
+    {
+        StartCoroutine(RevealBlockCoroutine(block)); // 启动协程
     }
 
     // 显示相邻地雷数量
