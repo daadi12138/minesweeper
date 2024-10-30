@@ -14,6 +14,10 @@ public class CameraController : MonoBehaviour
     public float positionSmoothing = 0.05f;
     public float rotationSmoothing = 0.05f;
 
+    // 自动计算的缩放范围
+    public float minDistance = 3f;
+    public float maxDistance = 50f; // 根据场景大小调整
+
     // 垂直角度限制
     public float yMinLimit = -80f;
     public float yMaxLimit = 80f;
@@ -28,6 +32,9 @@ public class CameraController : MonoBehaviour
         _x = angles.y;
         _y = angles.x;
         _targetDistance = distance;
+
+        // 动态调整最大距离
+        CalculateMaxDistance();
     }
 
     void Update()
@@ -41,8 +48,8 @@ public class CameraController : MonoBehaviour
     {
         if (target)
         {
-            _y = ClampAngle(_y, yMinLimit, yMaxLimit); // 限制垂直角度
-            Quaternion targetRotation = Quaternion.Euler(_y, _x, 0); // 计算旋转
+            _y = ClampAngle(_y, yMinLimit, yMaxLimit);
+            Quaternion targetRotation = Quaternion.Euler(_y, _x, 0);
             Vector3 targetPosition = targetRotation * new Vector3(0.0f, 0.0f, -_targetDistance) + target.position;
 
             // 平滑调整相机位置和旋转
@@ -53,7 +60,6 @@ public class CameraController : MonoBehaviour
 
     void HandleMouseInput()
     {
-        // 鼠标左键控制旋转
         if (Input.GetMouseButton(0))
         {
             _x += Input.GetAxis("Mouse X") * xSpeed * Time.deltaTime;
@@ -63,35 +69,38 @@ public class CameraController : MonoBehaviour
 
     void HandleKeyboardInput()
     {
-        // 增加键盘控制旋转（方向键或WASD）
         if (Input.GetKey(KeyCode.LeftArrow) || Input.GetKey(KeyCode.A))
-        {
             _x -= xSpeed * Time.deltaTime * 0.5f;
-        }
+        
         if (Input.GetKey(KeyCode.RightArrow) || Input.GetKey(KeyCode.D))
-        {
             _x += xSpeed * Time.deltaTime * 0.5f;
-        }
+        
         if (Input.GetKey(KeyCode.UpArrow) || Input.GetKey(KeyCode.W))
-        {
             _y += ySpeed * Time.deltaTime * 0.5f;
-        }
+        
         if (Input.GetKey(KeyCode.DownArrow) || Input.GetKey(KeyCode.S))
-        {
             _y -= ySpeed * Time.deltaTime * 0.5f;
-        }
     }
 
     void HandleZoom()
     {
-        // 鼠标滚轮控制缩放
         float scroll = Input.GetAxis("Mouse ScrollWheel");
         if (scroll != 0.0f)
         {
-            _targetDistance = Mathf.Clamp(_targetDistance - scroll * zoomSensitivity, 3f, 18.5f);
+            _targetDistance = Mathf.Clamp(_targetDistance - scroll * zoomSensitivity, minDistance, maxDistance);
         }
-        // 平滑缩放
         distance = Mathf.Lerp(distance, _targetDistance, Time.deltaTime * zoomSensitivity);
+    }
+
+    void CalculateMaxDistance()
+    {
+        // 根据目标物体的边界动态计算最大距离
+        Renderer targetRenderer = target.GetComponent<Renderer>();
+        if (targetRenderer != null)
+        {
+            float objectSize = targetRenderer.bounds.extents.magnitude;
+            maxDistance = Mathf.Max(maxDistance, objectSize * 2.5f); // 设置最大距离，保证视野范围内展示
+        }
     }
 
     static float ClampAngle(float angle, float min, float max)
