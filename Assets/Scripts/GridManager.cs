@@ -153,7 +153,7 @@ public class GridManager : MonoBehaviour
 
         var adjacentMines = _mineCounts[block];
 
-        // 如果相邻地雷数量大于0，显示数量并隐藏块
+        // 如果相邻地雷数量大于0，隐藏块
         if (adjacentMines > 0)
         {
             block.SetActive(false); // 隐藏当前方块
