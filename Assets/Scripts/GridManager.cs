@@ -15,6 +15,7 @@ public class GridManager : MonoBehaviour
     public int gridDepth = 5; // 网格的深度
     public float blockSpacing = 1.1f; // 方块之间的间隔
     public int mineCount = 10; // 地雷数量
+    public Material blockMaterial; // 方块材质
 
     private List<GameObject> _blocks = new(); // 存储所有方块
     private Dictionary<GameObject, int> _mineCounts = new(); // 相邻地雷数量
@@ -59,19 +60,10 @@ public class GridManager : MonoBehaviour
     // 设置方块的随机颜色和透明效果
     private void SetBlockColor(GameObject block)
     {
-        var blockRenderer = block.GetComponent<Renderer>();
+        var blockRenderer = block.GetComponent<MeshRenderer>();
         if (blockRenderer != null)
         {
-            var randomColor = new Color(Random.value, Random.value, Random.value, 0.5f); // 半透明
-            blockRenderer.material.color = randomColor;
-            blockRenderer.material.SetFloat(Mode, 3);
-            blockRenderer.material.SetInt(SrcBlend, (int)BlendMode.SrcAlpha);
-            blockRenderer.material.SetInt(DstBlend, (int)BlendMode.OneMinusSrcAlpha);
-            blockRenderer.material.SetInt(ZWrite, 0);
-            blockRenderer.material.DisableKeyword("_ALPHATEST_ON");
-            blockRenderer.material.EnableKeyword("_ALPHABLEND_ON");
-            blockRenderer.material.DisableKeyword("_ALPHAPREMULTIPLY_ON");
-            blockRenderer.material.renderQueue = 3000;
+            blockRenderer.material = blockMaterial;
         }
     }
 
@@ -83,7 +75,7 @@ public class GridManager : MonoBehaviour
             var randomIndex = Random.Range(0, _blocks.Count);
             var mineBlock = _blocks[randomIndex];
             mineBlock.tag = "Mine";
-            mineBlock.GetComponent<Renderer>().material.color = Color.red;
+            mineBlock.GetComponent<MeshRenderer>().material.color = Color.cyan;
         }
     }
 

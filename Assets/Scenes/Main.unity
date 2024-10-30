@@ -163,13 +163,14 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 7ff03cba3757b42cdb6628bb5f75571b, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  blockPrefab: {fileID: 919132149155446097, guid: a47c2c28394e346459d4727045015057,
+  blockPrefab: {fileID: 3134496755138036429, guid: 24464cf6dc6254e18bfe7b9e1a104478,
     type: 3}
   gridWidth: 5
-  gridHeight: 1
+  gridHeight: 5
   gridDepth: 5
-  blockSpacing: 3
-  mineCount: 5
+  blockSpacing: 2
+  mineCount: 10
+  blockMaterial: {fileID: 2100000, guid: 45a4dc8a6ec934c68b2644010a56ea7a, type: 2}
 --- !u!1 &705507993
 GameObject:
   m_ObjectHideFlags: 0
@@ -401,7 +402,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   target: {fileID: 752632257}
-  distance: 20
+  distance: 50
   xSpeed: 2500
   ySpeed: 2500
   zoomSensitivity: 5
