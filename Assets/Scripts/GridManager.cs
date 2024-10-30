@@ -57,8 +57,10 @@ public class GridManager : MonoBehaviour
             // 添加点击事件
             block.AddComponent<BoxCollider>();
             block.AddComponent<Block>().Initialize(this);
-            
-            // 缓存邻居
+        }
+        
+        foreach (var block in _blocks)
+        {
             _neighborsCache[block] = CalculateNeighbors(block);
         }
     }

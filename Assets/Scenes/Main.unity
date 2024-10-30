@@ -165,11 +165,11 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   blockPrefab: {fileID: 3134496755138036429, guid: 24464cf6dc6254e18bfe7b9e1a104478,
     type: 3}
-  gridWidth: 5
-  gridHeight: 5
-  gridDepth: 5
+  gridWidth: 10
+  gridHeight: 10
+  gridDepth: 10
   blockSpacing: 2
-  mineCount: 10
+  mineCount: 100
   blockMaterial: {fileID: 2100000, guid: 45a4dc8a6ec934c68b2644010a56ea7a, type: 2}
   explosionPrefab: {fileID: 3291500633350361543, guid: d33b7bb06925a4f8c8de515a8f1cd031,
     type: 3}
