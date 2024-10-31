@@ -16,10 +16,10 @@ public class CameraController : MonoBehaviour
 
     // 自动计算的缩放范围
     public float minDistance = 3f;
-    public float maxDistance = 50f; // 根据场景大小调整
+    public float maxDistance = 50f;
 
     // 垂直角度限制
-    public float yMinLimit = -80f;
+    public float yMinLimit = 0f;
     public float yMaxLimit = 80f;
 
     private float _x = 0.0f;
@@ -33,14 +33,20 @@ public class CameraController : MonoBehaviour
         _y = angles.x;
         _targetDistance = distance;
 
-        // 动态调整最大距离
         CalculateMaxDistance();
     }
 
     void Update()
     {
-        HandleMouseInput();
-        HandleKeyboardInput();
+        if (Application.platform == RuntimePlatform.Android)
+        {
+            HandleTouchInput();
+        }
+        else
+        {
+            HandleMouseInput();
+            HandleKeyboardInput();
+        }
         HandleZoom();
     }
 
@@ -52,7 +58,6 @@ public class CameraController : MonoBehaviour
             Quaternion targetRotation = Quaternion.Euler(_y, _x, 0);
             Vector3 targetPosition = targetRotation * new Vector3(0.0f, 0.0f, -_targetDistance) + target.position;
 
-            // 平滑调整相机位置和旋转
             transform.rotation = Quaternion.Slerp(transform.rotation, targetRotation, rotationSmoothing);
             transform.position = Vector3.Lerp(transform.position, targetPosition, positionSmoothing);
         }
@@ -64,6 +69,32 @@ public class CameraController : MonoBehaviour
         {
             _x += Input.GetAxis("Mouse X") * xSpeed * Time.deltaTime;
             _y -= Input.GetAxis("Mouse Y") * ySpeed * Time.deltaTime;
+        }
+    }
+
+    void HandleTouchInput()
+    {
+        if (Input.touchCount == 1)
+        {
+            Touch touch = Input.GetTouch(0);
+            if (touch.phase == TouchPhase.Moved)
+            {
+                _x += touch.deltaPosition.x * xSpeed * Time.deltaTime * 0.01f;
+                _y -= touch.deltaPosition.y * ySpeed * Time.deltaTime * 0.01f;
+            }
+        }
+        else if (Input.touchCount == 2)
+        {
+            Touch touch0 = Input.GetTouch(0);
+            Touch touch1 = Input.GetTouch(1);
+
+            Vector2 prevTouch0Pos = touch0.position - touch0.deltaPosition;
+            Vector2 prevTouch1Pos = touch1.position - touch1.deltaPosition;
+            float prevTouchDeltaMag = (prevTouch0Pos - prevTouch1Pos).magnitude;
+            float touchDeltaMag = (touch0.position - touch1.position).magnitude;
+
+            float deltaMagnitudeDiff = prevTouchDeltaMag - touchDeltaMag;
+            _targetDistance = Mathf.Clamp(_targetDistance + deltaMagnitudeDiff * zoomSensitivity * 0.01f, minDistance, maxDistance);
         }
     }
 
@@ -94,12 +125,11 @@ public class CameraController : MonoBehaviour
 
     void CalculateMaxDistance()
     {
-        // 根据目标物体的边界动态计算最大距离
         Renderer targetRenderer = target.GetComponent<Renderer>();
         if (targetRenderer != null)
         {
             float objectSize = targetRenderer.bounds.extents.magnitude;
-            maxDistance = Mathf.Max(maxDistance, objectSize * 2.5f); // 设置最大距离，保证视野范围内展示
+            maxDistance = Mathf.Max(maxDistance, objectSize * 2.5f);
         }
     }
 

@@ -412,7 +412,7 @@ MonoBehaviour:
   rotationSmoothing: 5
   minDistance: 3
   maxDistance: 50
-  yMinLimit: -100
+  yMinLimit: 0
   yMaxLimit: 500
 --- !u!45 &963194230
 Skybox:
