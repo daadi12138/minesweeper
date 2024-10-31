@@ -127,7 +127,7 @@ public class GridManager : MonoBehaviour
             var randomIndex = Random.Range(0, _blocks.Count);
             var mineBlock = _blocks[randomIndex];
             mineBlock.tag = "Mine";
-            // mineBlock.GetComponent<MeshRenderer>().material.color = Color.black;
+            mineBlock.GetComponent<MeshRenderer>().material.color = Color.black;
         }
     }
 
@@ -173,7 +173,7 @@ public class GridManager : MonoBehaviour
             _isGameOver = true;
             ClearGrid(); // 清除方块
             ShowGameOverUI(); // 显示 Game Over UI
-            Debug.Log("Game Over");
+            // Debug.Log("Game Over");
         }
         else
         {
