@@ -2,6 +2,7 @@ using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.Rendering;
+using UnityEngine.UI;
 
 public class GridManager : MonoBehaviour
 {
@@ -16,8 +17,11 @@ public class GridManager : MonoBehaviour
     public int gridDepth = 5; // 网格的深度
     public float blockSpacing = 1.1f; // 方块之间的间隔
     public int mineCount = 10; // 地雷数量
-    public Material blockMaterial; // 方块材质
     public GameObject explosionPrefab; // 爆炸效果预制体
+    public RawImage gameOverImage; // 游戏结束提示
+    
+    [Range(0.1f, 0.5f)] // 设置比例范围，比如 10% 到 50%
+    public float mineRatio = 0.2f; 
 
     private List<GameObject> _blocks = new(); // 存储所有方块
     private Dictionary<GameObject, List<GameObject>> _neighborsCache = new(); // 缓存邻居方块
@@ -27,8 +31,34 @@ public class GridManager : MonoBehaviour
     private void Start()
     {
         GenerateGrid();
-        PlaceMines();
+        PlaceMines(mineCount);
         CalculateAdjacentMines();
+        gameOverImage.gameObject.SetActive(false);
+    }
+    
+    public void GenerateNewGrid(int width, int height, int depth)
+    {
+        // 清除现有方块
+        foreach (var block in _blocks)
+        {
+            Destroy(block);
+        }
+        _blocks.Clear();
+
+        // 设置新的网格尺寸
+        gridWidth = width;
+        gridHeight = height;
+        gridDepth = depth;
+
+        // 重新生成网格
+        GenerateGrid();
+        
+        mineCount = Mathf.Max(1, Mathf.FloorToInt(_blocks.Count * mineRatio));
+        PlaceMines(mineCount);
+        CalculateAdjacentMines();
+        
+        gameOverImage.gameObject.SetActive(false);
+        _isGameOver = false;
     }
 
     // 生成三维方块网格
@@ -90,7 +120,7 @@ public class GridManager : MonoBehaviour
     }
 
     // 随机放置地雷
-    private void PlaceMines()
+    private void PlaceMines(int mineCount)
     {
         for (var i = 0; i < mineCount; i++)
         {
@@ -139,7 +169,10 @@ public class GridManager : MonoBehaviour
 
         if (block.CompareTag("Mine"))
         {
-            ExplodeAllMines();
+            // ExplodeAllMines();
+            _isGameOver = true;
+            ClearGrid(); // 清除方块
+            ShowGameOverUI(); // 显示 Game Over UI
             Debug.Log("Game Over");
         }
         else
@@ -149,7 +182,7 @@ public class GridManager : MonoBehaviour
     }
 
     // 使用队列实现广度优先搜索来展开空白方块
-    private IEnumerator RevealBlockBFS(GameObject startBlock)
+    private IEnumerator RevealBlockBfs(GameObject startBlock)
     {
         var queue = new Queue<GameObject>();
         queue.Enqueue(startBlock);
@@ -157,7 +190,9 @@ public class GridManager : MonoBehaviour
         while (queue.Count > 0)
         {
             var block = queue.Dequeue();
-            if (!block.activeSelf) continue;
+        
+            // 检查方块是否有效
+            if (block == null || !block.activeSelf) continue; 
 
             var adjacentMines = _mineCounts[block];
             if (adjacentMines > 0)
@@ -168,6 +203,7 @@ public class GridManager : MonoBehaviour
 
             // 渐变隐藏
             var component = block.GetComponent<MeshRenderer>();
+            if (component == null) continue; // 确保组件存在
             var material = component.material;
             var startColor = material.color;
 
@@ -176,11 +212,17 @@ public class GridManager : MonoBehaviour
                 material.color = new Color(startColor.r, startColor.g, startColor.b, alpha);
                 yield return new WaitForSeconds(0.05f);
             }
-            block.SetActive(false);
+
+            // 检查方块是否仍然有效
+            if (block != null) 
+            {
+                block.SetActive(false);
+            }
 
             foreach (var neighbor in _neighborsCache[block])
             {
-                if (neighbor.activeSelf && _mineCounts[neighbor] == 0)
+                // 确保邻居方块有效且未被隐藏
+                if (neighbor != null && neighbor.activeSelf && _mineCounts[neighbor] == 0)
                     queue.Enqueue(neighbor);
             }
         }
@@ -188,7 +230,23 @@ public class GridManager : MonoBehaviour
 
     private void RevealBlock(GameObject block)
     {
-        StartCoroutine(RevealBlockBFS(block));
+        StartCoroutine(RevealBlockBfs(block));
+    }
+    
+    // 清除所有方块
+    private void ClearGrid()
+    {
+        foreach (var block in _blocks)
+        {
+            Destroy(block); // 销毁方块
+        }
+        _blocks.Clear(); // 清空方块列表
+    }
+
+    // 显示 Game Over UI
+    private void ShowGameOverUI()
+    {
+        gameOverImage.gameObject.SetActive(true); 
     }
 
     // 显示所有地雷并游戏结束
@@ -197,7 +255,6 @@ public class GridManager : MonoBehaviour
         foreach (var block in _blocks)
             if (block.CompareTag("Mine"))
                 ExplodeBlock(block);
-        _isGameOver = true;
     }
 
     // 设置地雷爆炸效果

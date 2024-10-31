@@ -1,4 +1,5 @@
 using UnityEngine;
+using UnityEngine.EventSystems;
 
 public class CameraController : MonoBehaviour
 {
@@ -38,15 +39,19 @@ public class CameraController : MonoBehaviour
 
     void Update()
     {
-        if (Application.platform == RuntimePlatform.Android)
+        if (!IsInteractingWithUI())
         {
-            HandleTouchInput();
+            if (Application.platform == RuntimePlatform.Android)
+            {
+                HandleTouchInput();
+            }
+            else
+            {
+                HandleMouseInput();
+                HandleKeyboardInput();
+            }
         }
-        else
-        {
-            HandleMouseInput();
-            HandleKeyboardInput();
-        }
+        
         HandleZoom();
     }
 
@@ -138,5 +143,12 @@ public class CameraController : MonoBehaviour
         if (angle < -360) angle += 360;
         if (angle > 360) angle -= 360;
         return Mathf.Clamp(angle, min, max);
+    }
+    
+    // 检测是否在与 UI 交互
+    private bool IsInteractingWithUI()
+    {
+        // 检测鼠标指针是否正在一个 UI 元素上
+        return EventSystem.current.IsPointerOverGameObject();
     }
 }
