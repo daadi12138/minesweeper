@@ -26,7 +26,7 @@
 # Visual Studio cache directory
 .vs/
 
-# Visual Studio cache directory
+# Jetbrains Rider project files
 .idea/
 
 # Gradle cache directory
