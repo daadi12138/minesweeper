@@ -405,11 +405,13 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   target: {fileID: 752632257}
   distance: 50
-  xSpeed: 2500
-  ySpeed: 2500
+  xSpeed: 100
+  ySpeed: 100
   zoomSensitivity: 5
   positionSmoothing: 5
   rotationSmoothing: 5
+  minDistance: 3
+  maxDistance: 50
   yMinLimit: -100
   yMaxLimit: 500
 --- !u!45 &963194230
