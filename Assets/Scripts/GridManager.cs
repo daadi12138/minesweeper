@@ -152,41 +152,36 @@ public class GridManager : MonoBehaviour
     private IEnumerator RevealBlockCoroutine(GameObject block)
     {
         if (!block.activeSelf || _isGameOver) yield break;
-
         var adjacentMines = _mineCounts[block];
 
-        // 如果相邻地雷数量大于0，隐藏块
         if (adjacentMines > 0)
         {
             block.SetActive(false); // 隐藏当前方块
+            yield break;
         }
-        else
-        {
-            block.SetActive(false); // 隐藏当前方块
 
-            // 递归展开相邻空白方块
-            foreach (var neighbor in _neighborsCache[block])
-            {
-                yield return RevealBlockCoroutine(neighbor); // 等待下一个方块展开
-                yield return new WaitForSeconds(0.01f); // 延迟，控制逐层展开的速度
-            }
+        var component = block.GetComponent<MeshRenderer>();
+        var material = component.material; // 缓存 material
+        var startColor = material.color;
+
+        for (float alpha = 1f; alpha > 0; alpha -= 0.1f)
+        {
+            var color = new Color(startColor.r, startColor.g, startColor.b, alpha);
+            material.color = color;
+            yield return new WaitForSeconds(0.05f);
+        }
+        block.SetActive(false);
+
+        foreach (var neighbor in _neighborsCache[block])
+        {
+            yield return RevealBlockCoroutine(neighbor);
+            yield return new WaitForSeconds(0.01f);
         }
     }
 
     private void RevealBlock(GameObject block)
     {
         StartCoroutine(RevealBlockCoroutine(block)); // 启动协程
-    }
-
-    // 显示相邻地雷数量
-    private void DisplayMineCount(GameObject block, int count)
-    {
-        var mineText = new GameObject("MineText");
-        var textMesh = mineText.AddComponent<TextMesh>();
-        textMesh.text = count.ToString();
-        textMesh.color = Color.black; // 设置文本颜色
-        mineText.transform.position = block.transform.position;
-        mineText.transform.parent = block.transform;
     }
 
     // 显示所有地雷并游戏结束
