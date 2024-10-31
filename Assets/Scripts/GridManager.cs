@@ -148,40 +148,47 @@ public class GridManager : MonoBehaviour
         }
     }
 
-    // 展开空白方块或显示相邻地雷数量
-    private IEnumerator RevealBlockCoroutine(GameObject block)
+    // 使用队列实现广度优先搜索来展开空白方块
+    private IEnumerator RevealBlockBFS(GameObject startBlock)
     {
-        if (!block.activeSelf || _isGameOver) yield break;
-        var adjacentMines = _mineCounts[block];
+        var queue = new Queue<GameObject>();
+        queue.Enqueue(startBlock);
 
-        if (adjacentMines > 0)
+        while (queue.Count > 0)
         {
-            block.SetActive(false); // 隐藏当前方块
-            yield break;
-        }
+            var block = queue.Dequeue();
+            if (!block.activeSelf) continue;
 
-        var component = block.GetComponent<MeshRenderer>();
-        var material = component.material; // 缓存 material
-        var startColor = material.color;
+            var adjacentMines = _mineCounts[block];
+            if (adjacentMines > 0)
+            {
+                block.SetActive(false);
+                continue;
+            }
 
-        for (float alpha = 1f; alpha > 0; alpha -= 0.1f)
-        {
-            var color = new Color(startColor.r, startColor.g, startColor.b, alpha);
-            material.color = color;
-            yield return new WaitForSeconds(0.05f);
-        }
-        block.SetActive(false);
+            // 渐变隐藏
+            var component = block.GetComponent<MeshRenderer>();
+            var material = component.material;
+            var startColor = material.color;
 
-        foreach (var neighbor in _neighborsCache[block])
-        {
-            yield return RevealBlockCoroutine(neighbor);
-            yield return new WaitForSeconds(0.01f);
+            for (float alpha = 1f; alpha > 0; alpha -= 0.1f)
+            {
+                material.color = new Color(startColor.r, startColor.g, startColor.b, alpha);
+                yield return new WaitForSeconds(0.05f);
+            }
+            block.SetActive(false);
+
+            foreach (var neighbor in _neighborsCache[block])
+            {
+                if (neighbor.activeSelf && _mineCounts[neighbor] == 0)
+                    queue.Enqueue(neighbor);
+            }
         }
     }
 
     private void RevealBlock(GameObject block)
     {
-        StartCoroutine(RevealBlockCoroutine(block)); // 启动协程
+        StartCoroutine(RevealBlockBFS(block));
     }
 
     // 显示所有地雷并游戏结束
