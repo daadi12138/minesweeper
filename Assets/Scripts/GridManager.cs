@@ -1,5 +1,6 @@
 using System.Collections;
 using System.Collections.Generic;
+using DG.Tweening;
 using UnityEngine;
 using UnityEngine.Rendering;
 using UnityEngine.UI;
@@ -19,9 +20,9 @@ public class GridManager : MonoBehaviour
     public int mineCount = 10; // 地雷数量
     public GameObject explosionPrefab; // 爆炸效果预制体
     public RawImage gameOverImage; // 游戏结束提示
-    
+
     [Range(0.1f, 0.5f)] // 设置比例范围，比如 10% 到 50%
-    public float mineRatio = 0.2f; 
+    public float mineRatio = 0.2f;
 
     private List<GameObject> _blocks = new(); // 存储所有方块
     private Dictionary<GameObject, List<GameObject>> _neighborsCache = new(); // 缓存邻居方块
@@ -35,7 +36,7 @@ public class GridManager : MonoBehaviour
         CalculateAdjacentMines();
         gameOverImage.gameObject.SetActive(false);
     }
-    
+
     public void GenerateNewGrid(int width, int height, int depth)
     {
         // 清除现有方块
@@ -52,16 +53,16 @@ public class GridManager : MonoBehaviour
 
         // 重新生成网格
         GenerateGrid();
-        
+
         mineCount = Mathf.Max(1, Mathf.FloorToInt(_blocks.Count * mineRatio));
         PlaceMines(mineCount);
         CalculateAdjacentMines();
-        
+
         gameOverImage.gameObject.SetActive(false);
         _isGameOver = false;
     }
 
-    // 生成三维方块网格
+    // 生成三维方块网格并添加动画
     private void GenerateGrid()
     {
         var centerOffset = new Vector3((gridWidth - 1) * blockSpacing / 2f, (gridHeight - 1) * blockSpacing / 2f,
@@ -71,13 +72,21 @@ public class GridManager : MonoBehaviour
         for (var y = 0; y < gridHeight; y++)
         for (var z = 0; z < gridDepth; z++)
         {
-            var blockPosition = new Vector3(
+            var finalPosition = new Vector3(
                 x * blockSpacing - centerOffset.x,
                 y * blockSpacing - centerOffset.y,
                 z * blockSpacing - centerOffset.z
             );
 
-            var block = Instantiate(blockPrefab, blockPosition, Quaternion.identity);
+            // 初始位置偏移量
+            Vector3 randomOffset = new Vector3(Random.Range(-100f, 100f), Random.Range(50f, 150f), Random.Range(-100f, 100f));
+            var distantPosition = finalPosition + randomOffset;
+            var block = Instantiate(blockPrefab, distantPosition, Quaternion.identity);
+
+            // DOTween 动画移动到最终位置
+            float randomDelay = Random.Range(0f, 0.5f); // 随机延迟 0 到 0.5 秒
+            block.transform.DOMove(finalPosition, 2f).SetEase(Ease.InOutBounce).SetDelay(randomDelay);
+
             block.name = $"Block_{x}_{y}_{z}";
             SetBlockColor(block);
 
@@ -88,7 +97,7 @@ public class GridManager : MonoBehaviour
             block.AddComponent<BoxCollider>();
             block.AddComponent<Block>().Initialize(this);
         }
-        
+
         foreach (var block in _blocks)
         {
             _neighborsCache[block] = CalculateNeighbors(block);
@@ -101,13 +110,9 @@ public class GridManager : MonoBehaviour
         var blockRenderer = block.GetComponent<MeshRenderer>();
         if (blockRenderer != null)
         {
-            // blockRenderer.material = blockMaterial;
-            
-            // 生成随机颜色
             Color randomColor = new Color(Random.value, Random.value, Random.value, 0.5f); // 半透明
             blockRenderer.material.color = randomColor;
 
-            // 设置透明材质的渲染模式
             blockRenderer.material.SetFloat(Mode, 3); // 设置为透明模式
             blockRenderer.material.SetInt(SrcBlend, (int)BlendMode.SrcAlpha);
             blockRenderer.material.SetInt(DstBlend, (int)BlendMode.OneMinusSrcAlpha);
@@ -148,7 +153,7 @@ public class GridManager : MonoBehaviour
                 _mineCounts[block] = count;
             }
     }
-    
+
     // 计算并返回指定方块的邻居
     private List<GameObject> CalculateNeighbors(GameObject block)
     {
@@ -169,11 +174,9 @@ public class GridManager : MonoBehaviour
 
         if (block.CompareTag("Mine"))
         {
-            // ExplodeAllMines();
             _isGameOver = true;
             ClearGrid(); // 清除方块
             ShowGameOverUI(); // 显示 Game Over UI
-            // Debug.Log("Game Over");
         }
         else
         {
@@ -190,9 +193,8 @@ public class GridManager : MonoBehaviour
         while (queue.Count > 0)
         {
             var block = queue.Dequeue();
-        
-            // 检查方块是否有效
-            if (block == null || !block.activeSelf) continue; 
+
+            if (block == null || !block.activeSelf) continue;
 
             var adjacentMines = _mineCounts[block];
             if (adjacentMines > 0)
@@ -201,9 +203,8 @@ public class GridManager : MonoBehaviour
                 continue;
             }
 
-            // 渐变隐藏
             var component = block.GetComponent<MeshRenderer>();
-            if (component == null) continue; // 确保组件存在
+            if (component == null) continue;
             var material = component.material;
             var startColor = material.color;
 
@@ -213,18 +214,14 @@ public class GridManager : MonoBehaviour
                 yield return new WaitForSeconds(0.05f);
             }
 
-            // 检查方块是否仍然有效
             if (block != null) 
             {
                 block.SetActive(false);
             }
 
             foreach (var neighbor in _neighborsCache[block])
-            {
-                // 确保邻居方块有效且未被隐藏
                 if (neighbor != null && neighbor.activeSelf && _mineCounts[neighbor] == 0)
                     queue.Enqueue(neighbor);
-            }
         }
     }
 
@@ -232,15 +229,15 @@ public class GridManager : MonoBehaviour
     {
         StartCoroutine(RevealBlockBfs(block));
     }
-    
+
     // 清除所有方块
     private void ClearGrid()
     {
         foreach (var block in _blocks)
         {
-            Destroy(block); // 销毁方块
+            Destroy(block);
         }
-        _blocks.Clear(); // 清空方块列表
+        _blocks.Clear();
     }
 
     // 显示 Game Over UI
@@ -261,7 +258,7 @@ public class GridManager : MonoBehaviour
     private void ExplodeBlock(GameObject block)
     {
         var explosion = Instantiate(explosionPrefab, block.transform.position, Quaternion.identity);
-        Destroy(explosion, 2.0f); // 2秒后销毁爆炸效果
-        block.SetActive(false); // 隐藏被引爆的方块
+        Destroy(explosion, 2.0f);
+        block.SetActive(false);
     }
 }
