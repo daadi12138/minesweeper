@@ -29,7 +29,7 @@ public class GridManager : MonoBehaviour
     {
         GenerateGrid();
         PlaceMines(mineCount);
-        objectPool.CalculateMineCounts(_blocks);
+        
         gameOverImage.gameObject.SetActive(false);
     }
 
@@ -43,7 +43,6 @@ public class GridManager : MonoBehaviour
         GenerateGrid();
         mineCount = Mathf.Max(1, Mathf.FloorToInt(_blocks.Count * mineRatio));
         PlaceMines(mineCount);
-        objectPool.CalculateMineCounts(_blocks); 
         
         gameOverImage.gameObject.SetActive(false);
         _isGameOver = false;
@@ -143,7 +142,7 @@ public class GridManager : MonoBehaviour
             var block = queue.Dequeue();
             if (block == null || !block.activeSelf) continue;
 
-            var adjacentMines = objectPool.GetMineCount(block); // 获取相邻地雷数量
+            var adjacentMines = objectPool.GetMineCount(block);
             if (adjacentMines > 0)
             {
                 block.SetActive(false);

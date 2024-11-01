@@ -64,27 +64,51 @@ public class ObjectPool : MonoBehaviour
         return _neighborsCache.ContainsKey(block) ? _neighborsCache[block] : new List<GameObject>();
     }
 
-    // 计算相邻地雷数量
-    public void CalculateMineCounts(List<GameObject> blocks)
+    // 计算各个平面上相邻地雷数量
+    public Dictionary<string, int> CalculateMineCounts(GameObject obj)
     {
-        _mineCounts.Clear();
+        List<GameObject> blocks = GetNeighbors(obj);
+        
+        Dictionary<string, int> mineCountsByPlane = new Dictionary<string, int>
+        {
+            { "X", 0 },
+            { "Y", 0 },
+            { "Z", 0 }
+        };
+
         foreach (var block in blocks)
         {
             if (block.CompareTag("Mine"))
             {
-                _mineCounts[block] = -1;
+                continue; // 跳过地雷本身
             }
-            else
+
+            var neighbors = GetNeighbors(block);
+            foreach (var neighbor in neighbors)
             {
-                int count = 0;
-                foreach (var neighbor in GetNeighbors(block))
+                if (neighbor.CompareTag("Mine"))
                 {
-                    if (neighbor.CompareTag("Mine"))
-                        count++;
+                    // 根据 neighbor 的位置决定它属于哪个平面
+                    Vector3 neighborPosition = neighbor.transform.position;
+                    Vector3 blockPosition = block.transform.position;
+
+                    if (Mathf.Abs(neighborPosition.x - blockPosition.x) < 0.01f) // 同Y-Z平面
+                    {
+                        mineCountsByPlane["Y"]++;
+                    }
+                    if (Mathf.Abs(neighborPosition.y - blockPosition.y) < 0.01f) // 同X-Z平面
+                    {
+                        mineCountsByPlane["Z"]++;
+                    }
+                    if (Mathf.Abs(neighborPosition.z - blockPosition.z) < 0.01f) // 同X-Y平面
+                    {
+                        mineCountsByPlane["X"]++;
+                    }
                 }
-                _mineCounts[block] = count;
             }
         }
+
+        return mineCountsByPlane;
     }
 
     // 获取指定方块的相邻地雷数量
