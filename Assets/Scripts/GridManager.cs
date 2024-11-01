@@ -23,7 +23,6 @@ public class GridManager : MonoBehaviour
 
     private float blockSpacing = 2f;
     private List<GameObject> _blocks = new List<GameObject>(); // 存储所有方块
-    private Dictionary<GameObject, List<GameObject>> _neighborsCache = new Dictionary<GameObject, List<GameObject>>(); // 缓存邻居方块
     private Dictionary<GameObject, int> _mineCounts = new Dictionary<GameObject, int>(); // 相邻地雷数量
     private bool _isGameOver;
 
@@ -85,10 +84,8 @@ public class GridManager : MonoBehaviour
             block.AddComponent<Block>().Initialize(this);
         }
 
-        foreach (var block in _blocks)
-        {
-            _neighborsCache[block] = CalculateNeighbors(block);
-        }
+        // 使用对象池的缓存相邻方法
+        objectPool.CacheNeighbors(_blocks);
     }
 
     private void SetBlockColor(GameObject block)
@@ -124,30 +121,23 @@ public class GridManager : MonoBehaviour
     private void CalculateAdjacentMines()
     {
         foreach (var block in _blocks)
+        {
             if (block.CompareTag("Mine"))
             {
                 _mineCounts[block] = -1;
             }
             else
             {
-                var count = 0;
-                foreach (var neighbor in _neighborsCache[block])
+                int count = 0;
+                // 使用对象池获取相邻方块
+                foreach (var neighbor in objectPool.GetNeighbors(block))
+                {
                     if (neighbor.CompareTag("Mine"))
                         count++;
+                }
                 _mineCounts[block] = count;
             }
-    }
-
-    private List<GameObject> CalculateNeighbors(GameObject block)
-    {
-        var neighbors = new List<GameObject>();
-        var pos = block.transform.position;
-
-        foreach (var other in _blocks)
-            if (other != block && Vector3.Distance(pos, other.transform.position) < blockSpacing * 1.5f)
-                neighbors.Add(other);
-
-        return neighbors;
+        }
     }
 
     public void OnBlockClicked(GameObject block)
@@ -199,7 +189,7 @@ public class GridManager : MonoBehaviour
                 block.SetActive(false);
             }
 
-            foreach (var neighbor in _neighborsCache[block])
+            foreach (var neighbor in objectPool.GetNeighbors(block))
                 if (neighbor != null && neighbor.activeSelf && _mineCounts[neighbor] == 0)
                     queue.Enqueue(neighbor);
         }

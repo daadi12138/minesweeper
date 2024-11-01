@@ -46,7 +46,7 @@ public class ObjectPool : MonoBehaviour
         _pool.Enqueue(obj);
     }
 
-    // 计算并缓存相邻方块
+    // 计算并缓存所有方块的相邻方块
     public void CacheNeighbors(List<GameObject> blocks)
     {
         _neighborsCache.Clear();
@@ -62,7 +62,7 @@ public class ObjectPool : MonoBehaviour
         return _neighborsCache.ContainsKey(block) ? _neighborsCache[block] : new List<GameObject>();
     }
 
-    // 计算相邻方块
+    // 计算方块的相邻方块
     private List<GameObject> CalculateNeighbors(GameObject block, List<GameObject> blocks)
     {
         var neighbors = new List<GameObject>();
