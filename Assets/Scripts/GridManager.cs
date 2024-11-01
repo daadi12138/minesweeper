@@ -136,16 +136,16 @@ public class GridManager : MonoBehaviour
         Debug.Log($"Y 平面的地雷数量: {calculateMineCounts["Y"]}");
         Debug.Log($"Z 平面的地雷数量: {calculateMineCounts["Z"]}");
 
-        if (block.CompareTag("Mine"))
-        {
-            _isGameOver = true;
-            ClearGrid();
-            ShowGameOverUI();
-        }
-        else
-        {
-            RevealBlock(block);
-        }
+        // if (block.CompareTag("Mine"))
+        // {
+        //     _isGameOver = true;
+        //     ClearGrid();
+        //     ShowGameOverUI();
+        // }
+        // else
+        // {
+        //     RevealBlock(block);
+        // }
     }
 
     private IEnumerator RevealBlockBfs(GameObject startBlock)
