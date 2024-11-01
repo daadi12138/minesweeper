@@ -22,39 +22,42 @@ public class GridManager : MonoBehaviour
     public float mineRatio = 0.2f;
 
     private float blockSpacing = 2f;
-    private List<GameObject> _blocks = new List<GameObject>(); // 存储所有方块
+    private readonly List<GameObject> _blocks = new(); // 存储所有方块
     private bool _isGameOver;
 
     private void Start()
     {
-        GenerateGrid();
-        PlaceMines(mineCount);
-        
+        GenerateGrid(gridWidth, gridHeight, gridDepth);
+        PlaceMines();
+
         gameOverImage.gameObject.SetActive(false);
     }
 
     public void GenerateNewGrid(int width, int height, int depth)
     {
         ClearGrid();
-        gridWidth = width;
-        gridHeight = height;
-        gridDepth = depth;
+        GenerateGrid(width, height, depth);
+        PlaceMines();
 
-        GenerateGrid();
-        mineCount = Mathf.Max(1, Mathf.FloorToInt(_blocks.Count * mineRatio));
-        PlaceMines(mineCount);
-        
         gameOverImage.gameObject.SetActive(false);
         _isGameOver = false;
     }
 
-    // 生成三维方块网格并添加动画
-    private void GenerateGrid()
+    private void Init(int width, int height, int depth)
     {
         blockSpacing = objectPool.blockSpacing;
-        var centerOffset = new Vector3((gridWidth - 1) * blockSpacing / 2f, 
-                                        (gridHeight - 1) * blockSpacing / 2f, 
-                                        (gridDepth - 1) * blockSpacing / 2f);
+        gridWidth = width;
+        gridHeight = height;
+        gridDepth = depth;
+    }
+
+    // 生成三维方块网格并添加动画
+    private void GenerateGrid(int width, int height, int depth)
+    {
+        Init(width, height, depth);
+        var centerOffset = new Vector3((gridWidth - 1) * blockSpacing / 2f,
+            (gridHeight - 1) * blockSpacing / 2f,
+            (gridDepth - 1) * blockSpacing / 2f);
 
         for (var x = 0; x < gridWidth; x++)
         for (var y = 0; y < gridHeight; y++)
@@ -66,10 +69,11 @@ public class GridManager : MonoBehaviour
                 z * blockSpacing - centerOffset.z
             );
 
-            Vector3 randomOffset = new Vector3(Random.Range(-100f, 100f), Random.Range(50f, 150f), Random.Range(-100f, 100f));
+            var randomOffset = new Vector3(Random.Range(-100f, 100f), Random.Range(50f, 150f),
+                Random.Range(-100f, 100f));
             var block = objectPool.GetObject(finalPosition + randomOffset); // 从对象池获取方块
 
-            float randomDelay = Random.Range(0f, 0.5f);
+            var randomDelay = Random.Range(0f, 0.5f);
             block.transform.DOMove(finalPosition, 2f).SetEase(Ease.InOutBounce).SetDelay(randomDelay);
 
             block.name = $"Block_{x}_{y}_{z}";
@@ -91,7 +95,7 @@ public class GridManager : MonoBehaviour
         var blockRenderer = block.GetComponent<MeshRenderer>();
         if (blockRenderer != null)
         {
-            Color randomColor = new Color(Random.value, Random.value, Random.value, 0.5f);
+            var randomColor = new Color(Random.value, Random.value, Random.value, 0.5f);
             blockRenderer.material.color = randomColor;
 
             blockRenderer.material.SetFloat(Mode, 3);
@@ -105,8 +109,9 @@ public class GridManager : MonoBehaviour
         }
     }
 
-    private void PlaceMines(int mineCount)
+    private void PlaceMines()
     {
+        mineCount = Mathf.Max(1, Mathf.FloorToInt(_blocks.Count * mineRatio));
         for (var i = 0; i < mineCount; i++)
         {
             var randomIndex = Random.Range(0, _blocks.Count);
@@ -154,16 +159,13 @@ public class GridManager : MonoBehaviour
             var material = component.material;
             var startColor = material.color;
 
-            for (float alpha = 1f; alpha > 0; alpha -= 0.1f)
+            for (var alpha = 1f; alpha > 0; alpha -= 0.1f)
             {
                 material.color = new Color(startColor.r, startColor.g, startColor.b, alpha);
                 yield return new WaitForSeconds(0.05f);
             }
 
-            if (block != null) 
-            {
-                block.SetActive(false);
-            }
+            if (block != null) block.SetActive(false);
 
             foreach (var neighbor in objectPool.GetNeighbors(block))
                 if (neighbor != null && neighbor.activeSelf && objectPool.GetMineCount(neighbor) == 0)
@@ -178,15 +180,12 @@ public class GridManager : MonoBehaviour
 
     private void ClearGrid()
     {
-        foreach (var block in _blocks)
-        {
-            objectPool.ReturnObject(block); // 将方块返回到对象池
-        }
+        foreach (var block in _blocks) objectPool.ReturnObject(block); // 将方块返回到对象池
         _blocks.Clear();
     }
 
     private void ShowGameOverUI()
     {
-        gameOverImage.gameObject.SetActive(true); 
+        gameOverImage.gameObject.SetActive(true);
     }
 }
