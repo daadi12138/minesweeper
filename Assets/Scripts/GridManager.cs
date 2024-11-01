@@ -29,6 +29,7 @@ public class GridManager : MonoBehaviour
     {
         GenerateGrid(gridWidth, gridHeight, gridDepth);
         PlaceMines();
+        objectPool.CacheNeighbors(_blocks);
 
         gameOverImage.gameObject.SetActive(false);
     }
@@ -38,6 +39,7 @@ public class GridManager : MonoBehaviour
         ClearGrid();
         GenerateGrid(width, height, depth);
         PlaceMines();
+        objectPool.CacheNeighbors(_blocks);
 
         gameOverImage.gameObject.SetActive(false);
         _isGameOver = false;
@@ -55,22 +57,15 @@ public class GridManager : MonoBehaviour
     private void GenerateGrid(int width, int height, int depth)
     {
         Init(width, height, depth);
-        var centerOffset = new Vector3((gridWidth - 1) * blockSpacing / 2f,
-            (gridHeight - 1) * blockSpacing / 2f,
-            (gridDepth - 1) * blockSpacing / 2f);
-
         for (var x = 0; x < gridWidth; x++)
         for (var y = 0; y < gridHeight; y++)
         for (var z = 0; z < gridDepth; z++)
         {
-            var finalPosition = new Vector3(
-                x * blockSpacing - centerOffset.x,
-                y * blockSpacing - centerOffset.y,
-                z * blockSpacing - centerOffset.z
-            );
+            //随机生成实例化偏移量
+            var centerOffset = new Vector3((gridWidth - 1) * blockSpacing / 2f, (gridHeight - 1) * blockSpacing / 2f, (gridDepth - 1) * blockSpacing / 2f);
+            var finalPosition = new Vector3(x * blockSpacing - centerOffset.x, y * blockSpacing - centerOffset.y, z * blockSpacing - centerOffset.z);
 
-            var randomOffset = new Vector3(Random.Range(-100f, 100f), Random.Range(50f, 150f),
-                Random.Range(-100f, 100f));
+            var randomOffset = new Vector3(Random.Range(-100f, 100f), Random.Range(50f, 150f), Random.Range(-100f, 100f));
             var block = objectPool.GetObject(finalPosition + randomOffset); // 从对象池获取方块
 
             var randomDelay = Random.Range(0f, 0.5f);
@@ -85,9 +80,6 @@ public class GridManager : MonoBehaviour
             block.AddComponent<BoxCollider>();
             block.AddComponent<Block>().Initialize(this);
         }
-
-        // 使用对象池的缓存相邻方法
-        objectPool.CacheNeighbors(_blocks);
     }
 
     private void SetBlockColor(GameObject block)
@@ -124,6 +116,11 @@ public class GridManager : MonoBehaviour
     public void OnBlockClicked(GameObject block)
     {
         if (_isGameOver) return;
+
+        var calculateMineCounts = objectPool.CalculateMineCounts(block);
+        Debug.Log($"X 平面的地雷数量: {calculateMineCounts["X"]}");
+        Debug.Log($"Y 平面的地雷数量: {calculateMineCounts["Y"]}");
+        Debug.Log($"Z 平面的地雷数量: {calculateMineCounts["Z"]}");
 
         if (block.CompareTag("Mine"))
         {
