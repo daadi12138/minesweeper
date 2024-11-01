@@ -121,20 +121,42 @@ public class ObjectPool : MonoBehaviour
         return _mineCounts.ContainsKey(block) ? _mineCounts[block] : 0;
     }
 
-    // 计算方块的相邻方块
+    // 计算方块的相邻方块，仅获取在三个平面（X-Y、X-Z、Y-Z）上的邻居
     private List<GameObject> CalculateNeighbors(GameObject block, List<GameObject> blocks)
     {
         var neighbors = new List<GameObject>();
-        var pos = block.transform.position;
+        Vector3 pos = block.transform.position;
+        var maxSpacing = blockSpacing;
 
         foreach (var other in blocks)
         {
-            if (other != block && Vector3.Distance(pos, other.transform.position) < (blockSpacing * 10 + 100f))
+            if (other == block) continue; // 忽略自己
+
+            Vector3 otherPos = other.transform.position;
+
+            // 判断在同一 X-Y 平面上的邻居
+            if (Mathf.Abs(otherPos.z - pos.z) < 0.01f &&
+                Vector3.Distance(new Vector3(pos.x, pos.y, 0), new Vector3(otherPos.x, otherPos.y, 0)) <= maxSpacing)
+            {
+                neighbors.Add(other);
+                continue;
+            }
+
+            // 判断在同一 X-Z 平面上的邻居
+            if (Mathf.Abs(otherPos.y - pos.y) < 0.01f &&
+                Vector3.Distance(new Vector3(pos.x, 0, pos.z), new Vector3(otherPos.x, 0, otherPos.z)) <= maxSpacing)
+            {
+                neighbors.Add(other);
+                continue;
+            }
+
+            // 判断在同一 Y-Z 平面上的邻居
+            if (Mathf.Abs(otherPos.x - pos.x) < 0.01f &&
+                Vector3.Distance(new Vector3(0, pos.y, pos.z), new Vector3(0, otherPos.y, otherPos.z)) <= maxSpacing)
             {
                 neighbors.Add(other);
             }
         }
         return neighbors;
     }
-
 }

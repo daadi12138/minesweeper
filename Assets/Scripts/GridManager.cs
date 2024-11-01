@@ -23,13 +23,13 @@ public class GridManager : MonoBehaviour
 
     private float blockSpacing = 2f;
     private readonly List<GameObject> _blocks = new(); // 存储所有方块
+    private int _completedAnimations;
     private bool _isGameOver;
 
     private void Start()
     {
         GenerateGrid(gridWidth, gridHeight, gridDepth);
         PlaceMines();
-        objectPool.CacheNeighbors(_blocks);
 
         gameOverImage.gameObject.SetActive(false);
     }
@@ -39,7 +39,6 @@ public class GridManager : MonoBehaviour
         ClearGrid();
         GenerateGrid(width, height, depth);
         PlaceMines();
-        objectPool.CacheNeighbors(_blocks);
 
         gameOverImage.gameObject.SetActive(false);
         _isGameOver = false;
@@ -57,6 +56,10 @@ public class GridManager : MonoBehaviour
     private void GenerateGrid(int width, int height, int depth)
     {
         Init(width, height, depth);
+        
+        //方块总数
+        var totalBlocks = gridWidth * gridHeight * gridDepth;
+        
         for (var x = 0; x < gridWidth; x++)
         for (var y = 0; y < gridHeight; y++)
         for (var z = 0; z < gridDepth; z++)
@@ -69,7 +72,7 @@ public class GridManager : MonoBehaviour
             var block = objectPool.GetObject(finalPosition + randomOffset); // 从对象池获取方块
 
             var randomDelay = Random.Range(0f, 0.5f);
-            block.transform.DOMove(finalPosition, 2f).SetEase(Ease.InOutBounce).SetDelay(randomDelay);
+            block.transform.DOMove(finalPosition, 2f).SetEase(Ease.InOutBounce).SetDelay(randomDelay).OnComplete(() => OnBlockAnimationComplete(block, totalBlocks)); ;
 
             block.name = $"Block_{x}_{y}_{z}";
             SetBlockColor(block);
@@ -79,6 +82,17 @@ public class GridManager : MonoBehaviour
 
             block.AddComponent<BoxCollider>();
             block.AddComponent<Block>().Initialize(this);
+        }
+    }
+    
+    private void OnBlockAnimationComplete(GameObject block, int totalBlocks)
+    {
+        _completedAnimations++;
+
+        // 所有方块的动画完成后，计算相邻方块
+        if (_completedAnimations >= totalBlocks)
+        {
+            objectPool.CacheNeighbors(_blocks); // 计算相邻方块
         }
     }
 
@@ -178,6 +192,7 @@ public class GridManager : MonoBehaviour
     private void ClearGrid()
     {
         foreach (var block in _blocks) objectPool.ReturnObject(block); // 将方块返回到对象池
+        _completedAnimations = 0;
         _blocks.Clear();
     }
 
