@@ -123,7 +123,7 @@ public class GridManager : MonoBehaviour
             var randomIndex = Random.Range(0, _blocks.Count);
             var mineBlock = _blocks[randomIndex];
             mineBlock.tag = "Mine";
-            mineBlock.GetComponent<MeshRenderer>().material.color = Color.black;
+            // mineBlock.GetComponent<MeshRenderer>().material.color = Color.black;
         }
     }
 
@@ -136,16 +136,16 @@ public class GridManager : MonoBehaviour
         Debug.Log($"Y 平面的地雷数量: {calculateMineCounts["Y"]}");
         Debug.Log($"Z 平面的地雷数量: {calculateMineCounts["Z"]}");
 
-        // if (block.CompareTag("Mine"))
-        // {
-        //     _isGameOver = true;
-        //     ClearGrid();
-        //     ShowGameOverUI();
-        // }
-        // else
-        // {
-        //     RevealBlock(block);
-        // }
+        if (block.CompareTag("Mine"))
+        {
+            _isGameOver = true;
+            ClearGrid();
+            ShowGameOverUI();
+        }
+        else
+        {
+            RevealBlock(block);
+        }
     }
 
     private IEnumerator RevealBlockBfs(GameObject startBlock)
@@ -173,7 +173,7 @@ public class GridManager : MonoBehaviour
             for (var alpha = 1f; alpha > 0; alpha -= 0.1f)
             {
                 material.color = new Color(startColor.r, startColor.g, startColor.b, alpha);
-                yield return new WaitForSeconds(0.05f);
+                yield return new WaitForSeconds(0.005f);
             }
 
             if (block != null) block.SetActive(false);
