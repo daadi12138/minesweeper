@@ -68,7 +68,7 @@ public class ObjectPool : MonoBehaviour
     public Dictionary<string, int> CalculateMineCounts(GameObject obj)
     {
         List<GameObject> blocks = GetNeighbors(obj);
-        
+    
         Dictionary<string, int> mineCountsByPlane = new Dictionary<string, int>
         {
             { "X", 0 },
@@ -76,17 +76,19 @@ public class ObjectPool : MonoBehaviour
             { "Z", 0 }
         };
 
+        HashSet<GameObject> countedMines = new HashSet<GameObject>();
+
         foreach (var block in blocks)
         {
             if (block.CompareTag("Mine"))
             {
-                continue; // 跳过地雷本身
+                continue;
             }
 
             var neighbors = GetNeighbors(block);
             foreach (var neighbor in neighbors)
             {
-                if (neighbor.CompareTag("Mine"))
+                if (neighbor.CompareTag("Mine") && !countedMines.Contains(neighbor))
                 {
                     // 根据 neighbor 的位置决定它属于哪个平面
                     Vector3 neighborPosition = neighbor.transform.position;
@@ -104,12 +106,14 @@ public class ObjectPool : MonoBehaviour
                     {
                         mineCountsByPlane["X"]++;
                     }
+
+                    countedMines.Add(neighbor);
                 }
             }
         }
-
         return mineCountsByPlane;
     }
+
 
     // 获取指定方块的相邻地雷数量
     public int GetMineCount(GameObject block)
@@ -125,11 +129,12 @@ public class ObjectPool : MonoBehaviour
 
         foreach (var other in blocks)
         {
-            if (other != block && Vector3.Distance(pos, other.transform.position) < blockSpacing * 1.5f)
+            if (other != block && Vector3.Distance(pos, other.transform.position) < (blockSpacing * 10 + 100f))
             {
                 neighbors.Add(other);
             }
         }
         return neighbors;
     }
+
 }
