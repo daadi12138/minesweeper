@@ -28,10 +28,10 @@ public class GridManager : MonoBehaviour
 
     private void Start()
     {
-        GenerateGrid(gridWidth, gridHeight, gridDepth);
-        PlaceMines();
-
-        gameOverImage.gameObject.SetActive(false);
+        // GenerateGrid(gridWidth, gridHeight, gridDepth);
+        // PlaceMines();
+        //
+        // gameOverImage.gameObject.SetActive(false);
     }
 
     public void GenerateNewGrid(int width, int height, int depth)
