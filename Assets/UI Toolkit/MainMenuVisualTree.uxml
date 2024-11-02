@@ -3,7 +3,7 @@
     <engine:VisualElement name="Container" style="flex-grow: 1; word-spacing: 0; background-image: url(&quot;project://database/Assets/Images/BackGround.png?fileID=2800000&amp;guid=bbf42c0b6c7804fd69ce22bfdcea05d2&amp;type=3#BackGround&quot;); border-top-width: 0; border-right-width: 0; border-bottom-width: 0; border-left-width: 0;">
         <engine:Label text="Mineswepper" name="Header" class="header" style="word-spacing: 0; letter-spacing: 0; font-size: 120px; color: rgb(112, 234, 250); text-overflow: clip; -unity-text-outline-width: -5px; -unity-font-style: normal; -unity-text-align: middle-center; -unity-font-definition: url(&quot;project://database/Assets/Packages/Fonts/Files/gomarice_rocks.ttf?fileID=12800000&amp;guid=5b4c71e3d031e114b935523eab6a05e8&amp;type=3#gomarice_rocks&quot;); align-self: center; position: relative; margin-top: 196px; padding-left: 2px; align-items: center; justify-content: center; margin-left: 100px; text-shadow: 8.400001px 12.5px 0 rgb(106, 106, 106);" />
         <engine:Button text="Strart" name="Start" class="button" style="font-size: 60px; border-top-left-radius: 10px; border-top-right-radius: 10px; border-bottom-right-radius: 10px; border-bottom-left-radius: 10px; margin-top: 250px;" />
-        <engine:Button text="Level" name="Level" class="button" style="margin-top: 30px;" />
+        <engine:Button text="Settings" name="Settings" class="button" style="margin-top: 30px;" />
         <engine:Button text="Quit" name="Quit" class="button" style="margin-top: 30px;" />
     </engine:VisualElement>
 </engine:UXML>
