@@ -9,7 +9,6 @@ public class ObjectPool : MonoBehaviour
 
     private Queue<GameObject> _pool = new Queue<GameObject>();
     private Dictionary<GameObject, List<GameObject>> _neighborsCache = new Dictionary<GameObject, List<GameObject>>();
-    private Dictionary<GameObject, int> _mineCounts = new Dictionary<GameObject, int>(); // 相邻地雷数量
 
     private void Start()
     {
@@ -44,7 +43,6 @@ public class ObjectPool : MonoBehaviour
     {
         obj.SetActive(false);
         _neighborsCache.Remove(obj); // 清除相邻缓存
-        _mineCounts.Remove(obj); // 清除相邻地雷数量
         _pool.Enqueue(obj);
     }
 
@@ -108,13 +106,6 @@ public class ObjectPool : MonoBehaviour
             }
         }
         return mineCountsByPlane;
-    }
-
-
-    // 获取指定方块的相邻地雷数量
-    public int GetMineCount(GameObject block)
-    {
-        return _mineCounts.ContainsKey(block) ? _mineCounts[block] : 0;
     }
 
     // 计算方块的相邻方块，仅获取在三个平面（X-Y、X-Z、Y-Z）上的邻居

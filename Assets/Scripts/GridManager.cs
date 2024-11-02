@@ -123,7 +123,7 @@ public class GridManager : MonoBehaviour
             var randomIndex = Random.Range(0, _blocks.Count);
             var mineBlock = _blocks[randomIndex];
             mineBlock.tag = "Mine";
-            // mineBlock.GetComponent<MeshRenderer>().material.color = Color.black;
+            mineBlock.GetComponent<MeshRenderer>().material.color = Color.black;
         }
     }
 
@@ -158,12 +158,7 @@ public class GridManager : MonoBehaviour
             var block = queue.Dequeue();
             if (block == null || !block.activeSelf) continue;
 
-            var adjacentMines = objectPool.GetMineCount(block);
-            if (adjacentMines > 0)
-            {
-                block.SetActive(false);
-                continue;
-            }
+            // var neighbors = objectPool.GetNeighbors(block);
 
             var component = block.GetComponent<MeshRenderer>();
             if (component == null) continue;
@@ -178,9 +173,9 @@ public class GridManager : MonoBehaviour
 
             if (block != null) block.SetActive(false);
 
-            foreach (var neighbor in objectPool.GetNeighbors(block))
-                if (neighbor != null && neighbor.activeSelf && objectPool.GetMineCount(neighbor) == 0)
-                    queue.Enqueue(neighbor);
+            // foreach (var neighbor in neighbors)
+            //     if (neighbor != null && neighbor.activeSelf)
+            //         queue.Enqueue(neighbor);
         }
     }
 
