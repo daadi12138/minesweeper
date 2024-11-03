@@ -83,26 +83,21 @@ public class ObjectPool : MonoBehaviour
                 continue;
             }
 
-            if (!countedMines.Contains(block))
+            // 根据 neighbor 的位置决定它属于哪个平面
+            Vector3 neighborPosition = block.transform.position;
+            Vector3 blockPosition = obj.transform.position;
+
+            if (Mathf.Abs(neighborPosition.x - blockPosition.x) < 0.01f) // 同Y-Z平面
             {
-                // 根据 neighbor 的位置决定它属于哪个平面
-                Vector3 neighborPosition = block.transform.position;
-                Vector3 blockPosition = obj.transform.position;
-
-                if (Mathf.Abs(neighborPosition.x - blockPosition.x) < 0.01f) // 同Y-Z平面
-                {
-                    mineCountsByPlane["Y"]++;
-                }
-                if (Mathf.Abs(neighborPosition.y - blockPosition.y) < 0.01f) // 同X-Z平面
-                {
-                    mineCountsByPlane["Z"]++;
-                }
-                if (Mathf.Abs(neighborPosition.z - blockPosition.z) < 0.01f) // 同X-Y平面
-                {
-                    mineCountsByPlane["X"]++;
-                }
-
-                countedMines.Add(block);
+                mineCountsByPlane["Y"]++;
+            }
+            if (Mathf.Abs(neighborPosition.y - blockPosition.y) < 0.01f) // 同X-Z平面
+            {
+                mineCountsByPlane["Z"]++;
+            }
+            if (Mathf.Abs(neighborPosition.z - blockPosition.z) < 0.01f) // 同X-Y平面
+            {
+                mineCountsByPlane["X"]++;
             }
         }
         return mineCountsByPlane;
