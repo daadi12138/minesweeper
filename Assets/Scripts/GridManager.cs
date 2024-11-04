@@ -135,7 +135,7 @@ public class GridManager : MonoBehaviour
     {
         foreach (GameObject neighbor in blocks)
         {
-            var blockComponent = neighbor.GetComponent<Block>();
+            var blockComponent = obj.GetComponent<Block>();
             if (neighbor.CompareTag("Mine"))
             {
                 blockComponent.AddMine(obj, neighbor);
