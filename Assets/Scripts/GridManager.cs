@@ -1,3 +1,4 @@
+using System.Collections;
 using System.Collections.Generic;
 using DG.Tweening;
 using UnityEngine;
@@ -130,18 +131,14 @@ public class GridManager : MonoBehaviour
         }
     }
     
-    private void SetNumbers()
+    private void SetNumbers(GameObject obj, List<GameObject> blocks)
     {
-        foreach (var variableMine in _mines)
+        foreach (GameObject neighbor in blocks)
         {
-            List<GameObject> neighbors = objectPool.GetNeighbors(variableMine);
-
-            if (neighbors.Count == 0) continue;
-            
-            foreach (GameObject neighbor in neighbors)
+            var blockComponent = neighbor.GetComponent<Block>();
+            if (neighbor.CompareTag("Mine"))
             {
-                var blockComponent = neighbor.GetComponent<Block>();
-                blockComponent.AddMine(variableMine);
+                blockComponent.AddMine(obj, neighbor);
             }
         }
     }
@@ -158,18 +155,21 @@ public class GridManager : MonoBehaviour
         }
         else
         {
-            RevealBlockBfs(block);
+            RevealBlock(block);
         }
     }
+    
+    private void RevealBlock(GameObject block)
+    {
+        StartCoroutine(RevealBlockBfs(block));
+    }
 
-    private void RevealBlockBfs(GameObject startBlock)
+    private IEnumerator RevealBlockBfs(GameObject startBlock)
     {
         Vector3 blockPosition = startBlock.transform.position;
         
         var queue = new Queue<GameObject>();
         queue.Enqueue(startBlock);
-        //显示数字
-        SetNumbers();
         
         while (queue.Count > 0)
         {
@@ -178,8 +178,11 @@ public class GridManager : MonoBehaviour
 
             block.transform.DOScale(new Vector3(50f, 50f, 50f), 0.1f);
             block.GetComponent<BoxCollider>().enabled = false;
+            yield return new WaitForSeconds(0.05f);
             
             var neighbors = objectPool.GetNeighbors(block);
+            SetNumbers(block, neighbors);
+            
             foreach (GameObject neighbor in neighbors)
             {
                 Vector3 neighborPosition = neighbor.transform.position;

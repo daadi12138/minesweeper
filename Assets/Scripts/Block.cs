@@ -13,7 +13,6 @@ public class Block : MonoBehaviour
     public TMP_Text _bottom;
     
     private GridManager _gridManager;
-    private HashSet<GameObject> _mines = new();
 
     private void Start()
     {
@@ -35,45 +34,43 @@ public class Block : MonoBehaviour
         _gridManager.OnBlockClicked(gameObject);
     }
     
-    public void AddMine(GameObject mine)
+    public void AddMine(GameObject block, GameObject neighbor)
     {
-        _mines.Add(mine);
-        // CalculateMineCounts();
+        SetTNumbers(block, neighbor);
     }
     
-    private void CalculateMineCounts()
+    private void SetTNumbers(GameObject block, GameObject neighbor)
     {
         Dictionary<string, int> mineCountsByPlane = new Dictionary<string, int>
         {
-            { "X", 0 },
-            { "Y", 0 },
-            { "Z", 0 }
+            { "X", Convert.ToInt32(_front.text) },
+            { "Y", Convert.ToInt32(_left.text) },
+            { "Z", Convert.ToInt32(_top.text) }
         };
 
-        foreach (var mine in _mines)
-        {
-            Vector3 minePosition = mine.transform.position;
-            Vector3 blockPosition = transform.position;
+        Vector3 minePosition = neighbor.transform.position;
+        Vector3 blockPosition = block.transform.position;
 
-            if (Mathf.Abs(minePosition.x - blockPosition.x) < 0.01f) // 同Y-Z平面
-            {
-                mineCountsByPlane["Y"]++;
-            }
-            if (Mathf.Abs(minePosition.y - blockPosition.y) < 0.01f) // 同X-Z平面
-            {
-                mineCountsByPlane["Z"]++;
-            }
-            if (Mathf.Abs(minePosition.z - blockPosition.z) < 0.01f) // 同X-Y平面
-            {
-                mineCountsByPlane["X"]++;
-            }
+        if (Mathf.Abs(minePosition.x - blockPosition.x) < 0.01f) // 同Y-Z平面
+        {
+            mineCountsByPlane["Y"]++;
+            
+            _left.text = mineCountsByPlane["Y"].ToString();
+            _right.text = mineCountsByPlane["Y"].ToString();
         }
+        if (Mathf.Abs(minePosition.y - blockPosition.y) < 0.01f) // 同X-Z平面
+        {
+            mineCountsByPlane["Z"]++;
         
-        // _front.text = mineCountsByPlane["X"].ToString();
-        // _back.text = mineCountsByPlane["X"].ToString();
-        // _left.text = mineCountsByPlane["Y"].ToString();
-        // _right.text = mineCountsByPlane["Y"].ToString();
-        // _top.text = mineCountsByPlane["Z"].ToString();
-        // _bottom.text = mineCountsByPlane["Z"].ToString();
+            _top.text = mineCountsByPlane["Z"].ToString();
+            _bottom.text = mineCountsByPlane["Z"].ToString();
+        }
+        if (Mathf.Abs(minePosition.z - blockPosition.z) < 0.01f) // 同X-Y平面
+        {
+            mineCountsByPlane["X"]++;
+            
+            _front.text = mineCountsByPlane["X"].ToString();
+            _back.text = mineCountsByPlane["X"].ToString();
+        }
     }
 }
