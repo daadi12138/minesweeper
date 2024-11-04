@@ -175,13 +175,13 @@ public class GridManager : MonoBehaviour
         {
             var block = queue.Dequeue();
             if (block == null || !block.activeSelf) continue;
-
-            block.transform.DOScale(new Vector3(50f, 50f, 50f), 0.1f);
-            block.GetComponent<BoxCollider>().enabled = false;
-            yield return new WaitForSeconds(0.05f);
             
             var neighbors = objectPool.GetNeighbors(block);
             SetNumbers(block, neighbors);
+            
+            block.transform.DOScale(new Vector3(50f, 50f, 50f), 0.1f);
+            block.GetComponent<BoxCollider>().enabled = false;
+            yield return new WaitForSeconds(0.05f);
             
             foreach (GameObject neighbor in neighbors)
             {

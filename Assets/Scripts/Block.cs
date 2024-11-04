@@ -13,15 +13,17 @@ public class Block : MonoBehaviour
     public TMP_Text _bottom;
     
     private GridManager _gridManager;
-
+    private HashSet<GameObject> processedMines = new HashSet<GameObject>();
+    // 保存每个方向的地雷数量
+    private Dictionary<string, int> mineCountsByPlane = new Dictionary<string, int>
+    {
+        { "X", 0 },
+        { "Y", 0 },
+        { "Z", 0 }
+    };
     private void Start()
     {
-        _front.text = "0";
-        _back.text = "0";
-        _left.text = "0";
-        _right.text = "0";
-        _top.text = "0";
-        _bottom.text = "0";
+        ResetTextValues();
     }
 
     public void Initialize(GridManager manager)
@@ -41,36 +43,59 @@ public class Block : MonoBehaviour
     
     private void SetTNumbers(GameObject block, GameObject neighbor)
     {
-        Dictionary<string, int> mineCountsByPlane = new Dictionary<string, int>
-        {
-            { "X", Convert.ToInt32(_front.text) },
-            { "Y", Convert.ToInt32(_left.text) },
-            { "Z", Convert.ToInt32(_top.text) }
-        };
+        if (processedMines.Contains(neighbor))
+            return;
+
+        processedMines.Add(neighbor);
 
         Vector3 minePosition = neighbor.transform.position;
         Vector3 blockPosition = block.transform.position;
 
+        // 根据平面更新地雷计数
         if (Mathf.Abs(minePosition.x - blockPosition.x) < 0.01f) // 同Y-Z平面
         {
             mineCountsByPlane["Y"]++;
-            
-            _left.text = mineCountsByPlane["Y"].ToString();
-            _right.text = mineCountsByPlane["Y"].ToString();
+            UpdateTextOnPlane("Y");
         }
         if (Mathf.Abs(minePosition.y - blockPosition.y) < 0.01f) // 同X-Z平面
         {
             mineCountsByPlane["Z"]++;
-        
-            _top.text = mineCountsByPlane["Z"].ToString();
-            _bottom.text = mineCountsByPlane["Z"].ToString();
+            UpdateTextOnPlane("Z");
         }
         if (Mathf.Abs(minePosition.z - blockPosition.z) < 0.01f) // 同X-Y平面
         {
             mineCountsByPlane["X"]++;
-            
+            UpdateTextOnPlane("X");
+        }
+    }
+
+    private void UpdateTextOnPlane(string plane)
+    {
+        // 根据平面更新对应的文本
+        if (plane == "X")
+        {
             _front.text = mineCountsByPlane["X"].ToString();
             _back.text = mineCountsByPlane["X"].ToString();
         }
+        else if (plane == "Y")
+        {
+            _left.text = mineCountsByPlane["Y"].ToString();
+            _right.text = mineCountsByPlane["Y"].ToString();
+        }
+        else if (plane == "Z")
+        {
+            _top.text = mineCountsByPlane["Z"].ToString();
+            _bottom.text = mineCountsByPlane["Z"].ToString();
+        }
+    }
+    
+    private void ResetTextValues()
+    {
+        _front.text = "0";
+        _back.text = "0";
+        _left.text = "0";
+        _right.text = "0";
+        _top.text = "0";
+        _bottom.text = "0";
     }
 }
