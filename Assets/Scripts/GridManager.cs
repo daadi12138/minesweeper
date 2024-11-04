@@ -14,7 +14,6 @@ public class GridManager : MonoBehaviour
     private static readonly int ZWrite = Shader.PropertyToID("_ZWrite");
 
     public ObjectPool objectPool; // 对象池
-    public GameObject explosionPrefab; // 爆炸效果预制体
     public RawImage gameOverImage; // 游戏结束提示
     public int gridWidth = 5;
     public int gridHeight = 5;
@@ -27,15 +26,6 @@ public class GridManager : MonoBehaviour
     private List<GameObject> _mines = new(); // 存储所有地雷
     private int _completedAnimations;
     private bool _isGameOver;
-
-    private void Start()
-    {
-        // GenerateGrid(gridWidth, gridHeight, gridDepth);
-        // PlaceMines();
-        // SetNumbers();
-        //
-        // gameOverImage.gameObject.SetActive(false);
-    }
 
     public void GenerateNewGrid(int width, int height, int depth)
     {
