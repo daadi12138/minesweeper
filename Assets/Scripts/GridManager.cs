@@ -23,7 +23,6 @@ public class GridManager : MonoBehaviour
 
     private float _blockSpacing = 2f;
     private readonly List<GameObject> _blocks = new(); // 存储所有方块
-    private List<GameObject> _mines = new(); // 存储所有地雷
     private int _completedAnimations;
     private bool _isGameOver;
 
@@ -117,7 +116,6 @@ public class GridManager : MonoBehaviour
             var mineBlock = _blocks[randomIndex];
             mineBlock.tag = "Mine";
             mineBlock.GetComponent<MeshRenderer>().material.color = Color.black;
-            _mines.Add(mineBlock);
         }
     }
     
@@ -200,7 +198,6 @@ public class GridManager : MonoBehaviour
         foreach (var block in _blocks) objectPool.ReturnObject(block);
         _completedAnimations = 0;
         _blocks.Clear();
-        _mines.Clear();
     }
 
     private void ShowGameOverUI()

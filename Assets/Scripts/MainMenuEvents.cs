@@ -27,7 +27,7 @@ public class MainMenuEvents : MonoBehaviour
     private void OnStartButtonClicked(ClickEvent evt)
     {
         Debug.Log("Start button clicked");
-        _gridManager.GenerateNewGrid(10, 1, 10);
+        _gridManager.GenerateNewGrid(10, 10, 10);
         _document.gameObject.SetActive(false);
     }
     
