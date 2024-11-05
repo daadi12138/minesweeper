@@ -115,7 +115,7 @@ public class GridManager : MonoBehaviour
             var randomIndex = Random.Range(0, _blocks.Count);
             var mineBlock = _blocks[randomIndex];
             mineBlock.tag = "Mine";
-            mineBlock.GetComponent<MeshRenderer>().material.color = Color.black;
+            // mineBlock.GetComponent<MeshRenderer>().material.color = Color.black;
         }
     }
     

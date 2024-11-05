@@ -96,6 +96,6 @@ public class Block : MonoBehaviour
         _left.text = "";
         _right.text = "";
         _top.text = "";
-        _bottom.text = "0";
+        _bottom.text = "";
     }
 }
