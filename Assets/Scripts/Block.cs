@@ -34,13 +34,11 @@ public class Block : MonoBehaviour
     private void OnEnable()
     {
         ResetState();
-        ResetTextValues();
     }
 
     private void OnDisable()
     {
         ResetState();
-        ResetTextValues();
     }
 
     public void Initialize(GridManager manager)
@@ -121,6 +119,12 @@ public class Block : MonoBehaviour
         transform.position = initialPosition;
         transform.rotation = initialRotation;
         transform.localScale = initialScale;
-        gameObject.tag = ""; 
+
+        mineCountsByPlane["X"] = 0;
+        mineCountsByPlane["Y"] = 0;
+        mineCountsByPlane["Z"] = 0;
+        gameObject.tag = "Untagged";
+
+        ResetTextValues();
     }
 }
