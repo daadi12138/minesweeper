@@ -23,7 +23,7 @@ public class Block : MonoBehaviour
         { "Y", 0 },
         { "Z", 0 }
     };
-    private void Start()
+    private void Awake()
     {
         initialPosition = transform.position;
         initialRotation = transform.rotation;
