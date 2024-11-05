@@ -14,7 +14,9 @@ public class Block : MonoBehaviour
     
     private GridManager _gridManager;
     private HashSet<GameObject> processedMines = new HashSet<GameObject>();
-    // 保存每个方向的地雷数量
+    private Vector3 initialPosition;
+    private Quaternion initialRotation;
+    private Vector3 initialScale;
     private Dictionary<string, int> mineCountsByPlane = new Dictionary<string, int>
     {
         { "X", 0 },
@@ -23,6 +25,9 @@ public class Block : MonoBehaviour
     };
     private void Start()
     {
+        initialPosition = transform.position;
+        initialRotation = transform.rotation;
+        initialScale = transform.localScale;
         ResetTextValues();
     }
 
@@ -97,5 +102,13 @@ public class Block : MonoBehaviour
         _right.text = "";
         _top.text = "";
         _bottom.text = "";
+    }
+    
+    public void ResetState()
+    {
+        transform.position = initialPosition;
+        transform.rotation = initialRotation;
+        transform.localScale = initialScale;
+        gameObject.tag = ""; 
     }
 }

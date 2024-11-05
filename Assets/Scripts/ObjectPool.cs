@@ -41,6 +41,12 @@ public class ObjectPool : MonoBehaviour
     // 归还对象并清除相邻缓存
     public void ReturnObject(GameObject obj)
     {
+        Block block = obj.GetComponent<Block>();
+        if (block != null)
+        {
+            block.ResetState();
+        }
+        
         obj.SetActive(false);
         _neighborsCache.Remove(obj); // 清除相邻缓存
         _pool.Enqueue(obj);
@@ -60,47 +66,6 @@ public class ObjectPool : MonoBehaviour
     public List<GameObject> GetNeighbors(GameObject block)
     {
         return _neighborsCache.ContainsKey(block) ? _neighborsCache[block] : new List<GameObject>();
-    }
-
-    // 计算各个平面上相邻地雷数量
-    public Dictionary<string, int> CalculateMineCounts(GameObject obj)
-    {
-        List<GameObject> blocks = GetNeighbors(obj);
-    
-        Dictionary<string, int> mineCountsByPlane = new Dictionary<string, int>
-        {
-            { "X", 0 },
-            { "Y", 0 },
-            { "Z", 0 }
-        };
-
-        HashSet<GameObject> countedMines = new HashSet<GameObject>();
-
-        foreach (var block in blocks)
-        {
-            if (block.CompareTag("Mine"))
-            {
-                continue;
-            }
-
-            // 根据 neighbor 的位置决定它属于哪个平面
-            Vector3 neighborPosition = block.transform.position;
-            Vector3 blockPosition = obj.transform.position;
-
-            if (Mathf.Abs(neighborPosition.x - blockPosition.x) < 0.01f) // 同Y-Z平面
-            {
-                mineCountsByPlane["Y"]++;
-            }
-            if (Mathf.Abs(neighborPosition.y - blockPosition.y) < 0.01f) // 同X-Z平面
-            {
-                mineCountsByPlane["Z"]++;
-            }
-            if (Mathf.Abs(neighborPosition.z - blockPosition.z) < 0.01f) // 同X-Y平面
-            {
-                mineCountsByPlane["X"]++;
-            }
-        }
-        return mineCountsByPlane;
     }
 
     // 计算方块的相邻方块，仅获取在三个平面（X-Y、X-Z、Y-Z）上的邻居
