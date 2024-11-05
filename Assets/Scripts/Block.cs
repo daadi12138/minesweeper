@@ -31,6 +31,18 @@ public class Block : MonoBehaviour
         ResetTextValues();
     }
 
+    private void OnEnable()
+    {
+        ResetState();
+        ResetTextValues();
+    }
+
+    private void OnDisable()
+    {
+        ResetState();
+        ResetTextValues();
+    }
+
     public void Initialize(GridManager manager)
     {
         _gridManager = manager;
