@@ -91,11 +91,11 @@ public class Block : MonoBehaviour
     
     private void ResetTextValues()
     {
-        _front.text = "0";
-        _back.text = "0";
-        _left.text = "0";
-        _right.text = "0";
-        _top.text = "0";
+        _front.text = "";
+        _back.text = "";
+        _left.text = "";
+        _right.text = "";
+        _top.text = "";
         _bottom.text = "0";
     }
 }
