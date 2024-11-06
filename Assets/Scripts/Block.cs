@@ -2,22 +2,23 @@ using System;
 using System.Collections.Generic;
 using TMPro;
 using UnityEngine;
+using UnityEngine.Serialization;
 
 public class Block : MonoBehaviour
 {
-    public TMP_Text _front;
-    public TMP_Text _back;
-    public TMP_Text _left;
-    public TMP_Text _right;
-    public TMP_Text _top;
-    public TMP_Text _bottom;
+    public TMP_Text front;
+    public TMP_Text back;
+    public TMP_Text left;
+    public TMP_Text right;
+    public TMP_Text top;
+    public TMP_Text bottom;
     
     private GridManager _gridManager;
-    private HashSet<GameObject> processedMines = new HashSet<GameObject>();
-    private Vector3 initialPosition;
-    private Quaternion initialRotation;
-    private Vector3 initialScale;
-    private Dictionary<string, int> mineCountsByPlane = new Dictionary<string, int>
+    private HashSet<GameObject> _processedMines = new HashSet<GameObject>();
+    private Vector3 _initialPosition;
+    private Quaternion _initialRotation;
+    private Vector3 _initialScale;
+    private Dictionary<string, int> _mineCountsByPlane = new Dictionary<string, int>
     {
         { "X", 0 },
         { "Y", 0 },
@@ -25,9 +26,9 @@ public class Block : MonoBehaviour
     };
     private void Awake()
     {
-        initialPosition = transform.position;
-        initialRotation = transform.rotation;
-        initialScale = transform.localScale;
+        _initialPosition = transform.position;
+        _initialRotation = transform.rotation;
+        _initialScale = transform.localScale;
         ResetTextValues();
     }
 
@@ -58,10 +59,10 @@ public class Block : MonoBehaviour
     
     private void SetTNumbers(GameObject block, GameObject neighbor)
     {
-        if (processedMines.Contains(neighbor))
+        if (_processedMines.Contains(neighbor))
             return;
 
-        processedMines.Add(neighbor);
+        _processedMines.Add(neighbor);
 
         Vector3 minePosition = neighbor.transform.position;
         Vector3 blockPosition = block.transform.position;
@@ -69,17 +70,17 @@ public class Block : MonoBehaviour
         // 根据平面更新地雷计数
         if (Mathf.Abs(minePosition.x - blockPosition.x) < 0.01f) // 同Y-Z平面
         {
-            mineCountsByPlane["Y"]++;
+            _mineCountsByPlane["Y"]++;
             UpdateTextOnPlane("Y");
         }
         if (Mathf.Abs(minePosition.y - blockPosition.y) < 0.01f) // 同X-Z平面
         {
-            mineCountsByPlane["Z"]++;
+            _mineCountsByPlane["Z"]++;
             UpdateTextOnPlane("Z");
         }
         if (Mathf.Abs(minePosition.z - blockPosition.z) < 0.01f) // 同X-Y平面
         {
-            mineCountsByPlane["X"]++;
+            _mineCountsByPlane["X"]++;
             UpdateTextOnPlane("X");
         }
     }
@@ -89,43 +90,43 @@ public class Block : MonoBehaviour
         // 根据平面更新对应的文本
         if (plane == "X")
         {
-            _front.text = mineCountsByPlane["X"].ToString();
-            _back.text = mineCountsByPlane["X"].ToString();
+            front.text = _mineCountsByPlane["X"].ToString();
+            back.text = _mineCountsByPlane["X"].ToString();
         }
         else if (plane == "Y")
         {
-            _left.text = mineCountsByPlane["Y"].ToString();
-            _right.text = mineCountsByPlane["Y"].ToString();
+            left.text = _mineCountsByPlane["Y"].ToString();
+            right.text = _mineCountsByPlane["Y"].ToString();
         }
         else if (plane == "Z")
         {
-            _top.text = mineCountsByPlane["Z"].ToString();
-            _bottom.text = mineCountsByPlane["Z"].ToString();
+            top.text = _mineCountsByPlane["Z"].ToString();
+            bottom.text = _mineCountsByPlane["Z"].ToString();
         }
     }
     
     private void ResetTextValues()
     {
-        _front.text = "";
-        _back.text = "";
-        _left.text = "";
-        _right.text = "";
-        _top.text = "";
-        _bottom.text = "";
+        front.text = "";
+        back.text = "";
+        left.text = "";
+        right.text = "";
+        top.text = "";
+        bottom.text = "";
     }
     
     public void ResetState()
     {
-        transform.position = initialPosition;
-        transform.rotation = initialRotation;
-        transform.localScale = initialScale;
+        transform.position = _initialPosition;
+        transform.rotation = _initialRotation;
+        transform.localScale = _initialScale;
 
-        mineCountsByPlane["X"] = 0;
-        mineCountsByPlane["Y"] = 0;
-        mineCountsByPlane["Z"] = 0;
+        _mineCountsByPlane["X"] = 0;
+        _mineCountsByPlane["Y"] = 0;
+        _mineCountsByPlane["Z"] = 0;
         gameObject.tag = "Untagged";
         
-        processedMines.Clear();
+        _processedMines.Clear();
 
         ResetTextValues();
     }
