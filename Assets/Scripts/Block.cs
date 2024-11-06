@@ -13,8 +13,6 @@ public class Block : MonoBehaviour
     
     private GridManager _gridManager;
     private readonly HashSet<GameObject> _processedMines = new HashSet<GameObject>();
-    private Vector3 _initialPosition;
-    private Quaternion _initialRotation;
     private Vector3 _initialScale;
     private readonly Dictionary<string, int> _mineCountsByPlane = new Dictionary<string, int>
     {
@@ -24,8 +22,6 @@ public class Block : MonoBehaviour
     };
     private void Awake()
     {
-        _initialPosition = transform.position;
-        _initialRotation = transform.rotation;
         _initialScale = transform.localScale;
         ResetTextValues();
     }
@@ -115,8 +111,6 @@ public class Block : MonoBehaviour
     
     public void ResetState()
     {
-        transform.position = _initialPosition;
-        transform.rotation = _initialRotation;
         transform.localScale = _initialScale;
 
         _mineCountsByPlane["X"] = 0;
