@@ -14,11 +14,11 @@ public class Block : MonoBehaviour
     public TMP_Text bottom;
     
     private GridManager _gridManager;
-    private HashSet<GameObject> _processedMines = new HashSet<GameObject>();
+    private readonly HashSet<GameObject> _processedMines = new HashSet<GameObject>();
     private Vector3 _initialPosition;
     private Quaternion _initialRotation;
     private Vector3 _initialScale;
-    private Dictionary<string, int> _mineCountsByPlane = new Dictionary<string, int>
+    private readonly Dictionary<string, int> _mineCountsByPlane = new Dictionary<string, int>
     {
         { "X", 0 },
         { "Y", 0 },
