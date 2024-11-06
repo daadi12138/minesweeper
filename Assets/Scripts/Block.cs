@@ -124,6 +124,8 @@ public class Block : MonoBehaviour
         mineCountsByPlane["Y"] = 0;
         mineCountsByPlane["Z"] = 0;
         gameObject.tag = "Untagged";
+        
+        processedMines.Clear();
 
         ResetTextValues();
     }
