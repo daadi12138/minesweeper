@@ -73,33 +73,31 @@ public class ObjectPool : MonoBehaviour
     {
         var neighbors = new List<GameObject>();
         Vector3 pos = block.transform.position;
-        var maxSpacing = blockSpacing;
+        float faceDiagonal = Mathf.Sqrt(2) * blockSpacing;
+        float spaceDiagonal = Mathf.Sqrt(3) * blockSpacing;
 
         foreach (var other in blocks)
         {
-            if (other == block) continue; // 忽略自己
+            if (other == block || !other.activeSelf) continue; 
 
             Vector3 otherPos = other.transform.position;
 
-            // 判断在同一 X-Y 平面上的邻居
-            if (Mathf.Abs(otherPos.z - pos.z) < 0.01f &&
-                Vector3.Distance(new Vector3(pos.x, pos.y, 0), new Vector3(otherPos.x, otherPos.y, 0)) <= maxSpacing)
-            {
-                neighbors.Add(other);
-                continue;
-            }
+            // 计算在 X、Y、Z 轴方向上的距离差
+            float dx = Mathf.Abs(otherPos.x - pos.x);
+            float dy = Mathf.Abs(otherPos.y - pos.y);
+            float dz = Mathf.Abs(otherPos.z - pos.z);
 
-            // 判断在同一 X-Z 平面上的邻居
-            if (Mathf.Abs(otherPos.y - pos.y) < 0.01f &&
-                Vector3.Distance(new Vector3(pos.x, 0, pos.z), new Vector3(otherPos.x, 0, otherPos.z)) <= maxSpacing)
-            {
-                neighbors.Add(other);
-                continue;
-            }
+            // 判断是否在相邻位置
+            bool isNeighbor = 
+                (dx <= blockSpacing && dy < 0.01f && dz < 0.01f) ||  // X方向邻居
+                (dy <= blockSpacing && dx < 0.01f && dz < 0.01f) ||  // Y方向邻居
+                (dz <= blockSpacing && dx < 0.01f && dy < 0.01f) ||  // Z方向邻居
+                (dx <= faceDiagonal && dy <= faceDiagonal && dz < 0.01f) ||  // XY平面邻居
+                (dx <= faceDiagonal && dz <= faceDiagonal && dy < 0.01f) ||  // XZ平面邻居
+                (dy <= faceDiagonal && dz <= faceDiagonal && dx < 0.01f) ||  // YZ平面邻居
+                (dx <= spaceDiagonal && dy <= spaceDiagonal && dz <= spaceDiagonal);  // XYZ 角邻居
 
-            // 判断在同一 Y-Z 平面上的邻居
-            if (Mathf.Abs(otherPos.x - pos.x) < 0.01f &&
-                Vector3.Distance(new Vector3(0, pos.y, pos.z), new Vector3(0, otherPos.y, otherPos.z)) <= maxSpacing)
+            if (isNeighbor)
             {
                 neighbors.Add(other);
             }

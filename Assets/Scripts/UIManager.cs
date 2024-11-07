@@ -30,6 +30,6 @@ public class UIManager : MonoBehaviour
         int yCount = (int)ySlider.value;
         int zCount = (int)zSlider.value;
 
-        FindObjectOfType<GridManager>().GenerateNewGrid(5, 1, 5);
+        FindObjectOfType<GridManager>().GenerateNewGrid(xCount, yCount, zCount);
     }
 }

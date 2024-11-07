@@ -47,7 +47,7 @@ public class MainMenuEvents : MonoBehaviour
 #endif
     }
 
-    private void OnDisable()
+    private void OnDestroy()
     {
         _start.UnregisterCallback<ClickEvent>(OnStartButtonClicked);
         _settings.UnregisterCallback<ClickEvent>(OnSettingsButtonClicked);
