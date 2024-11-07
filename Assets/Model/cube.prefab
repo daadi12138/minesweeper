@@ -454,12 +454,12 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 3eed260940bd5410c8ca59b747e5f1bd, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  _front: {fileID: 2346111866678125226}
-  _back: {fileID: 2038316136317289803}
-  _left: {fileID: 4528617187728649320}
-  _right: {fileID: 8977618232831965677}
-  _top: {fileID: 1113409045907658778}
-  _bottom: {fileID: 2283296082091203981}
+  front: {fileID: 2346111866678125226}
+  back: {fileID: 2038316136317289803}
+  left: {fileID: 4528617187728649320}
+  right: {fileID: 8977618232831965677}
+  top: {fileID: 1113409045907658778}
+  bottom: {fileID: 2283296082091203981}
 --- !u!1 &5815954892576330985
 GameObject:
   m_ObjectHideFlags: 0

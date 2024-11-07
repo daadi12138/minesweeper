@@ -121,9 +121,9 @@ public class GridManager : MonoBehaviour
     
     private void SetNumbers(GameObject obj, List<GameObject> blocks)
     {
+        var blockComponent = obj.GetComponent<Block>();
         foreach (GameObject neighbor in blocks)
         {
-            var blockComponent = obj.GetComponent<Block>();
             if (neighbor.CompareTag("Mine"))
             {
                 blockComponent.AddMine(obj, neighbor);
