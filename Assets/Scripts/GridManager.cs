@@ -170,7 +170,17 @@ public class GridManager : MonoBehaviour
             block.transform.DOScale(new Vector3(50f, 50f, 50f), 0.1f);
             block.GetComponent<BoxCollider>().enabled = false;
             yield return new WaitForSeconds(0.05f);
-            
+
+            var blockComponent = block.GetComponent<Block>();
+            if (blockComponent != null)
+            {
+                Dictionary<string,int> minesCounts = blockComponent.MineCountsByPlane;
+                if (minesCounts["X"] == 0 && minesCounts["Y"] == 0 && minesCounts["Z"] == 0)
+                {
+                    block.SetActive(false);
+                }
+            }
+
             foreach (GameObject neighbor in neighbors)
             {
                 Vector3 neighborPosition = neighbor.transform.position;

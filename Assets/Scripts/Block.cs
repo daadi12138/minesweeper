@@ -20,6 +20,12 @@ public class Block : MonoBehaviour
         { "Y", 0 },
         { "Z", 0 }
     };
+    
+    public Dictionary<string, int> MineCountsByPlane
+    {
+        get { return _mineCountsByPlane; }
+    }
+    
     private void Awake()
     {
         _initialScale = transform.localScale;

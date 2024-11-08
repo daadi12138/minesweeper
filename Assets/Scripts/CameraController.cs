@@ -27,12 +27,19 @@ public class CameraController : MonoBehaviour
     private float _y = 0.0f;
     private float _targetDistance;
 
+    // 初始摄像机位置和角度
+    private Vector3 initialPosition;
+    private Quaternion initialRotation;
+
     void Start()
     {
         Vector3 angles = transform.eulerAngles;
         _x = angles.y;
         _y = angles.x;
         _targetDistance = distance;
+
+        initialPosition = transform.position;  // 记录初始位置
+        initialRotation = transform.rotation;  // 记录初始旋转
 
         CalculateMaxDistance();
     }
@@ -51,13 +58,19 @@ public class CameraController : MonoBehaviour
                 HandleKeyboardInput();
             }
         }
-        
+
         HandleZoom();
+
+        // 检测重置摄像机
+        if (Input.GetKeyDown(KeyCode.R))
+        {
+            ResetCameraPosition();
+        }
     }
 
     void LateUpdate()
     {
-        if (target)
+        if (target && (!Mathf.Approximately(_x, transform.eulerAngles.y) || !Mathf.Approximately(_y, transform.eulerAngles.x) || Mathf.Abs(_targetDistance - distance) > 0.1f))
         {
             _y = ClampAngle(_y, yMinLimit, yMaxLimit);
             Quaternion targetRotation = Quaternion.Euler(_y, _x, 0);
@@ -144,11 +157,21 @@ public class CameraController : MonoBehaviour
         if (angle > 360) angle -= 360;
         return Mathf.Clamp(angle, min, max);
     }
-    
+
     // 检测是否在与 UI 交互
     private bool IsInteractingWithUI()
     {
         // 检测鼠标指针是否正在一个 UI 元素上
         return EventSystem.current.IsPointerOverGameObject();
+    }
+
+    // 重置摄像机位置和旋转
+    private void ResetCameraPosition()
+    {
+        transform.position = initialPosition;
+        transform.rotation = initialRotation;
+        _x = initialRotation.eulerAngles.y;
+        _y = initialRotation.eulerAngles.x;
+        _targetDistance = distance;
     }
 }
