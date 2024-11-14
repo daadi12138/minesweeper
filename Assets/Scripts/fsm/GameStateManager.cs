@@ -5,16 +5,14 @@ namespace fsm
 {
     public class GameStateManager : MonoBehaviour
     {
-        // 单例实例
         public static GameStateManager Instance { get; private set; }
 
-        [SerializeField] private VisualTreeAsset startPage;
-        [SerializeField] private VisualTreeAsset playingPage;
-        [SerializeField] private VisualTreeAsset pausedPage;
-
-        private VisualElement root;
-        private VisualElement currentPage;
-        private GameState currentState;
+        [SerializeField] private GameObject startPage;
+        [SerializeField] private GameObject playingPage;
+        [SerializeField] private GameObject pausedPage;
+        
+        private GameState _currentState;
+        private GameObject _currentPage;
 
         private void Awake()
         {
@@ -28,17 +26,17 @@ namespace fsm
             Instance = this; // 赋值单例实例
             DontDestroyOnLoad(gameObject); // 防止场景切换时被销毁
 
-            root = GetComponent<UIDocument>().rootVisualElement;
             SetGameState(GameState.Start); // 初始化到开始状态
+            _currentPage = startPage;
         }
 
         public void SetGameState(GameState newState)
         {
-            if (currentState == newState) return;
+            if (_currentState == newState) return;
 
-            currentState = newState;
+            _currentState = newState;
 
-            switch (currentState)
+            switch (_currentState)
             {
                 case GameState.Start:
                     ShowPage(startPage);
@@ -52,15 +50,15 @@ namespace fsm
             }
         }
 
-        private void ShowPage(VisualTreeAsset page)
+        private void ShowPage(GameObject page)
         {
-            if (currentPage != null)
+            if (_currentPage != null)
             {
-                root.Remove(currentPage);
+                _currentPage.SetActive(false);
             }
 
-            currentPage = page.CloneTree();
-            root.Add(currentPage);
+            _currentPage = page;
+            _currentPage.SetActive(true);
         }
 
         public void StartGame()

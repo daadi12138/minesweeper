@@ -30,7 +30,6 @@ public class MainMenuEvents : MonoBehaviour
     {
         Debug.Log("Start button clicked");
         _gridManager.GenerateNewGrid(10, 1, 10);
-        // _document.gameObject.SetActive(false);
         GameStateManager.Instance.StartGame();
     }
 
