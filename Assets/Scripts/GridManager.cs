@@ -109,13 +109,14 @@ public class GridManager : MonoBehaviour
 
     private void PlaceMines()
     {
-        mineCount = Mathf.Max(1, Mathf.FloorToInt(_blocks.Count * mineRatio));
         for (var i = 0; i < mineCount; i++)
         {
-            var randomIndex = Random.Range(0, _blocks.Count);
-            var mineBlock = _blocks[randomIndex];
+            int randomIndex = Random.Range(0, _blocks.Count);
+            GameObject mineBlock = _blocks[randomIndex];
+            if (mineBlock.CompareTag("Mine")) continue;
+            
             mineBlock.tag = "Mine";
-            mineBlock.GetComponent<MeshRenderer>().material.color = Color.black;
+            // mineBlock.GetComponent<MeshRenderer>().material.color = Color.black;
         }
     }
     
