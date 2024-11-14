@@ -109,7 +109,8 @@ public class GridManager : MonoBehaviour
 
     private void PlaceMines()
     {
-        for (var i = 0; i < mineCount; i++)
+        int mineCounter = 0;
+        while (mineCounter < mineCount)
         {
             int randomIndex = Random.Range(0, _blocks.Count);
             GameObject mineBlock = _blocks[randomIndex];
@@ -117,6 +118,7 @@ public class GridManager : MonoBehaviour
             
             mineBlock.tag = "Mine";
             // mineBlock.GetComponent<MeshRenderer>().material.color = Color.black;
+            mineCounter++;
         }
     }
     
