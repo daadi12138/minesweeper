@@ -117,7 +117,7 @@ public class GridManager : MonoBehaviour
             if (mineBlock.CompareTag("Mine")) continue;
             
             mineBlock.tag = "Mine";
-            // mineBlock.GetComponent<MeshRenderer>().material.color = Color.black;
+            mineBlock.GetComponent<MeshRenderer>().material.color = Color.black;
             mineCounter++;
         }
     }
@@ -141,7 +141,7 @@ public class GridManager : MonoBehaviour
         if (block.CompareTag("Mine"))
         {
             _isGameOver = true;
-            ClearGrid();
+            TriggerExplosiveAnimation();
             ShowGameOverUI();
         }
         else
@@ -203,6 +203,39 @@ public class GridManager : MonoBehaviour
                     if (neighbor.activeSelf && !neighbor.CompareTag("Mine")) queue.Enqueue(neighbor);
                 }
             }
+        }
+    }
+    
+    // 触发爆炸动画
+    private void TriggerExplosiveAnimation()
+    {
+        foreach (var block in _blocks)
+        {
+            // 随机偏移值和中心点 (0,0,0)的方向
+            Vector3 randomDirection = new Vector3(
+                Random.Range(-1f, 1f),
+                Random.Range(-1f, 1f),
+                Random.Range(-1f, 1f)
+            ).normalized;
+
+            // 1. 移动到 (0,0,0) 位置并沿随机曲线
+            block.transform.DOMove(Vector3.zero, 0.5f)
+                .SetEase(Ease.InOutQuad) // 使用缓动曲线
+                .OnComplete(() =>
+                {
+                    // 2. 小幅度晃动
+                    block.transform.DOShakePosition(1f, 0.3f, 10, 90, false, true)
+                        .OnComplete(() =>
+                        {
+                            // 3. 飞向随机方向
+                            Vector3 flyDirection = randomDirection * Random.Range(500f, 500f);
+                            block.transform.DOMove(flyDirection, 1f).SetEase(Ease.InQuad)
+                                .OnComplete(() =>
+                                {
+                                    ClearGrid();
+                                });
+                        });
+                });
         }
     }
 

@@ -1,3 +1,4 @@
+using fsm;
 using UnityEditor;
 using UnityEngine;
 using UnityEngine.UIElements;
@@ -29,7 +30,8 @@ public class MainMenuEvents : MonoBehaviour
     {
         Debug.Log("Start button clicked");
         _gridManager.GenerateNewGrid(10, 1, 10);
-        _document.gameObject.SetActive(false);
+        // _document.gameObject.SetActive(false);
+        GameStateManager.Instance.StartGame();
     }
 
     private void OnSettingsButtonClicked(ClickEvent evt)
