@@ -122,12 +122,16 @@ public class GridManager : MonoBehaviour
     // 随机放置地雷
     private void PlaceMines(int mineCount)
     {
-        for (var i = 0; i < mineCount; i++)
+        int mineCounter = 0;
+        while (mineCounter < mineCount)
         {
-            var randomIndex = Random.Range(0, _blocks.Count);
-            var mineBlock = _blocks[randomIndex];
+            int randomIndex = Random.Range(0, _blocks.Count);
+            GameObject mineBlock = _blocks[randomIndex];
+            if (mineBlock.CompareTag("Mine")) continue;
+            
             mineBlock.tag = "Mine";
             // mineBlock.GetComponent<MeshRenderer>().material.color = Color.black;
+            mineCounter++;
         }
     }
 
