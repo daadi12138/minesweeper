@@ -473,7 +473,7 @@ MonoBehaviour:
   gridHeight: 5
   gridDepth: 5
   mineCount: 25
-  mineRatio: 0.2
+  highlightMaterial: {fileID: 2100000, guid: d93e9e31699e4f84b86922d66894444c, type: 2}
 --- !u!1 &354625780
 GameObject:
   m_ObjectHideFlags: 0
