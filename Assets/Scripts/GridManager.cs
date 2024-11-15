@@ -182,7 +182,9 @@ public class GridManager : MonoBehaviour
             renderer.material = highlightMaterial;
             
             renderer.material.SetFloat(OutlineWidth, 0.0000001f);
-            renderer.material.SetColor(OutlineColor, _originalMaterial.color);
+            var materialColor = _originalMaterial.color;
+            materialColor.a = 1.0f; 
+            renderer.material.SetColor(OutlineColor, materialColor);
         }
     }
 
