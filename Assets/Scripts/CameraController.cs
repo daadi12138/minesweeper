@@ -1,5 +1,4 @@
 using UnityEngine;
-using UnityEngine.EventSystems;
 
 public class CameraController : MonoBehaviour
 {
@@ -49,12 +48,10 @@ public class CameraController : MonoBehaviour
         if (Application.platform == RuntimePlatform.Android || Application.platform == RuntimePlatform.IPhonePlayer)
         {
             HandleTouchInput();
-            HandleTouchClick(); // 检测触摸点击
         }
         else
         {
             HandleMouseInput();
-            HandleMouseClick(); // 检测鼠标点击
             HandleKeyboardInput();
         }
 
@@ -140,47 +137,6 @@ public class CameraController : MonoBehaviour
         distance = Mathf.Lerp(distance, _targetDistance, Time.deltaTime * zoomSensitivity);
     }
 
-    void HandleMouseClick()
-    {
-        if (Input.GetMouseButtonDown(0)) // 左键点击
-        {
-            Ray ray = Camera.main.ScreenPointToRay(Input.mousePosition);
-            if (Physics.Raycast(ray, out RaycastHit hit))
-            {
-                FocusOnObject(hit.transform);
-            }
-        }
-    }
-
-    void HandleTouchClick()
-    {
-        if (Input.touchCount == 1 && Input.GetTouch(0).phase == TouchPhase.Began) // 单指点击
-        {
-            Ray ray = Camera.main.ScreenPointToRay(Input.GetTouch(0).position);
-            if (Physics.Raycast(ray, out RaycastHit hit))
-            {
-                FocusOnObject(hit.transform);
-            }
-        }
-    }
-
-    void FocusOnObject(Transform focusTarget)
-    {
-        target = focusTarget;
-
-        // 动态调整距离
-        Renderer targetRenderer = target.GetComponent<Renderer>();
-        if (targetRenderer != null)
-        {
-            float objectSize = targetRenderer.bounds.extents.magnitude;
-            _targetDistance = Mathf.Clamp(objectSize * 2f, minDistance, maxDistance);
-        }
-        else
-        {
-            _targetDistance = Mathf.Clamp(10f, minDistance, maxDistance); // 默认距离
-        }
-    }
-
     void CalculateMaxDistance()
     {
         Renderer targetRenderer = target.GetComponent<Renderer>();
@@ -196,12 +152,6 @@ public class CameraController : MonoBehaviour
         if (angle < -360) angle += 360;
         if (angle > 360) angle -= 360;
         return Mathf.Clamp(angle, min, max);
-    }
-
-    private bool IsInteractingWithUI()
-    {
-        return EventSystem.current.IsPointerOverGameObject() || 
-               (Input.touchCount > 0 && EventSystem.current.IsPointerOverGameObject(Input.GetTouch(0).fingerId));
     }
 
     private void ResetCameraPosition()

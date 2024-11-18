@@ -15,8 +15,7 @@ public class GridManager : MonoBehaviour
     private static readonly int OutlineWidth = Shader.PropertyToID("_OutlineWidth");
     private static readonly int OutlineColor = Shader.PropertyToID("_OutlineColor");
 
-    public ObjectPool objectPool; // 对象池
-    public RawImage gameOverImage; // 游戏结束提示
+    public ObjectPool objectPool;
     public int gridWidth = 5;
     public int gridHeight = 5;
     public int gridDepth = 5;
@@ -33,7 +32,7 @@ public class GridManager : MonoBehaviour
 
     public void GenerateNewGrid(int width, int height, int depth)
     {
-        // gameOverImage.gameObject.SetActive(false);
+        DOTween.KillAll(); 
         _isGameOver = false;
 
         ClearGrid();
@@ -71,6 +70,7 @@ public class GridManager : MonoBehaviour
                 Random.Range(-100f, 100f));
             var block = objectPool.GetObject(finalPosition + randomOffset); // 从对象池获取方块
 
+            block.transform.DOKill();
             var randomDelay = Random.Range(0f, 0.1f);
             block.transform.DOMove(finalPosition, 2f).SetEase(Ease.InOutBounce).SetDelay(randomDelay)
                 .OnComplete(() => OnBlockAnimationComplete(totalBlocks));
@@ -160,6 +160,7 @@ public class GridManager : MonoBehaviour
         {
             _isGameOver = true;
             TriggerExplosiveAnimation();
+            
             ShowGameOverUI();
         }
         else
@@ -259,6 +260,7 @@ public class GridManager : MonoBehaviour
     {
         foreach (var block in _blocks)
         {
+            block.transform.DOKill();
             // 随机偏移值和中心点 (0,0,0)的方向
             var randomDirection = new Vector3(
                 Random.Range(-1f, 1f),
@@ -276,9 +278,12 @@ public class GridManager : MonoBehaviour
                         .OnComplete(() =>
                         {
                             // 3. 飞向随机方向
-                            var flyDirection = randomDirection * Random.Range(500f, 500f);
+                            var flyDirection = randomDirection * Random.Range(20f, 20f);
                             block.transform.DOMove(flyDirection, 1f).SetEase(Ease.InQuad)
-                                .OnComplete(() => { ClearGrid(); });
+                                .OnComplete(() =>
+                                {
+                                    ClearGrid();
+                                });
                         });
                 });
         }
