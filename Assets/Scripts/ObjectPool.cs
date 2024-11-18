@@ -48,6 +48,7 @@ public class ObjectPool : MonoBehaviour
         }
         
         obj.SetActive(false);
+        obj.transform.parent = transform;
         _neighborsCache.Remove(obj); // 清除相邻缓存
         _pool.Enqueue(obj);
     }
