@@ -33,7 +33,7 @@ public class GridManager : MonoBehaviour
 
     public void GenerateNewGrid(int width, int height, int depth)
     {
-        gameOverImage.gameObject.SetActive(false);
+        // gameOverImage.gameObject.SetActive(false);
         _isGameOver = false;
 
         ClearGrid();
@@ -293,6 +293,8 @@ public class GridManager : MonoBehaviour
 
     private void ShowGameOverUI()
     {
-        gameOverImage.gameObject.SetActive(true);
+        // gameOverImage.gameObject.SetActive(true);
+        //TODO 显示游戏结束界面
+        GenerateNewGrid(gridWidth, gridHeight, gridDepth);
     }
 }

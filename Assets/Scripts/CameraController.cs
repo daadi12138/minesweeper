@@ -15,7 +15,7 @@ public class CameraController : MonoBehaviour
     public float positionSmoothing = 0.05f;
     public float rotationSmoothing = 0.05f;
 
-    // 自动计算的缩放范围
+    // 缩放范围
     public float minDistance = 3f;
     public float maxDistance = 50f;
 
@@ -38,25 +38,24 @@ public class CameraController : MonoBehaviour
         _y = angles.x;
         _targetDistance = distance;
 
-        initialPosition = transform.position;  // 记录初始位置
-        initialRotation = transform.rotation;  // 记录初始旋转
+        initialPosition = transform.position; // 记录初始位置
+        initialRotation = transform.rotation; // 记录初始旋转
 
         CalculateMaxDistance();
     }
 
     void Update()
     {
-        // if (!IsInteractingWithUI())
+        if (Application.platform == RuntimePlatform.Android || Application.platform == RuntimePlatform.IPhonePlayer)
         {
-            if (Application.platform == RuntimePlatform.Android)
-            {
-                HandleTouchInput();
-            }
-            else
-            {
-                HandleMouseInput();
-                HandleKeyboardInput();
-            }
+            HandleTouchInput();
+            HandleTouchClick(); // 检测触摸点击
+        }
+        else
+        {
+            HandleMouseInput();
+            HandleMouseClick(); // 检测鼠标点击
+            HandleKeyboardInput();
         }
 
         HandleZoom();
@@ -70,7 +69,7 @@ public class CameraController : MonoBehaviour
 
     void LateUpdate()
     {
-        if (target && (!Mathf.Approximately(_x, transform.eulerAngles.y) || !Mathf.Approximately(_y, transform.eulerAngles.x) || Mathf.Abs(_targetDistance - distance) > 0.1f))
+        if (target)
         {
             _y = ClampAngle(_y, yMinLimit, yMaxLimit);
             Quaternion targetRotation = Quaternion.Euler(_y, _x, 0);
@@ -120,13 +119,13 @@ public class CameraController : MonoBehaviour
     {
         if (Input.GetKey(KeyCode.LeftArrow) || Input.GetKey(KeyCode.A))
             _x -= xSpeed * Time.deltaTime * 0.5f;
-        
+
         if (Input.GetKey(KeyCode.RightArrow) || Input.GetKey(KeyCode.D))
             _x += xSpeed * Time.deltaTime * 0.5f;
-        
+
         if (Input.GetKey(KeyCode.UpArrow) || Input.GetKey(KeyCode.W))
             _y += ySpeed * Time.deltaTime * 0.5f;
-        
+
         if (Input.GetKey(KeyCode.DownArrow) || Input.GetKey(KeyCode.S))
             _y -= ySpeed * Time.deltaTime * 0.5f;
     }
@@ -139,6 +138,47 @@ public class CameraController : MonoBehaviour
             _targetDistance = Mathf.Clamp(_targetDistance - scroll * zoomSensitivity, minDistance, maxDistance);
         }
         distance = Mathf.Lerp(distance, _targetDistance, Time.deltaTime * zoomSensitivity);
+    }
+
+    void HandleMouseClick()
+    {
+        if (Input.GetMouseButtonDown(0)) // 左键点击
+        {
+            Ray ray = Camera.main.ScreenPointToRay(Input.mousePosition);
+            if (Physics.Raycast(ray, out RaycastHit hit))
+            {
+                FocusOnObject(hit.transform);
+            }
+        }
+    }
+
+    void HandleTouchClick()
+    {
+        if (Input.touchCount == 1 && Input.GetTouch(0).phase == TouchPhase.Began) // 单指点击
+        {
+            Ray ray = Camera.main.ScreenPointToRay(Input.GetTouch(0).position);
+            if (Physics.Raycast(ray, out RaycastHit hit))
+            {
+                FocusOnObject(hit.transform);
+            }
+        }
+    }
+
+    void FocusOnObject(Transform focusTarget)
+    {
+        target = focusTarget;
+
+        // 动态调整距离
+        Renderer targetRenderer = target.GetComponent<Renderer>();
+        if (targetRenderer != null)
+        {
+            float objectSize = targetRenderer.bounds.extents.magnitude;
+            _targetDistance = Mathf.Clamp(objectSize * 2f, minDistance, maxDistance);
+        }
+        else
+        {
+            _targetDistance = Mathf.Clamp(10f, minDistance, maxDistance); // 默认距离
+        }
     }
 
     void CalculateMaxDistance()
@@ -158,14 +198,12 @@ public class CameraController : MonoBehaviour
         return Mathf.Clamp(angle, min, max);
     }
 
-    // 检测是否在与 UI 交互
     private bool IsInteractingWithUI()
     {
-        // 检测鼠标指针是否正在一个 UI 元素上
-        return EventSystem.current.IsPointerOverGameObject();
+        return EventSystem.current.IsPointerOverGameObject() || 
+               (Input.touchCount > 0 && EventSystem.current.IsPointerOverGameObject(Input.GetTouch(0).fingerId));
     }
 
-    // 重置摄像机位置和旋转
     private void ResetCameraPosition()
     {
         transform.position = initialPosition;

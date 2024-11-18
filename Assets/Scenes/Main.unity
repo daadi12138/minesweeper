@@ -473,7 +473,7 @@ MonoBehaviour:
   gridHeight: 5
   gridDepth: 5
   mineCount: 25
-  highlightMaterial: {fileID: 0}
+  highlightMaterial: {fileID: 2100000, guid: d93e9e31699e4f84b86922d66894444c, type: 2}
 --- !u!1 &354625780
 GameObject:
   m_ObjectHideFlags: 0
@@ -1039,11 +1039,9 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   target: {fileID: 752632257}
   distance: 50
-  xSpeed: 100
-  ySpeed: 100
   zoomSensitivity: 5
-  positionSmoothing: 5
-  rotationSmoothing: 5
+  rotationSpeed: 250
+  focusSpeed: 0.2
   minDistance: 3
   maxDistance: 50
   yMinLimit: 0
@@ -1072,9 +1070,7 @@ MonoBehaviour:
   skyboxes:
   - {fileID: 2100000, guid: 5464c15ff9c6ca04cb5790c1773e76fa, type: 2}
   - {fileID: 2100000, guid: 56113b3b655ab7349bab4d7d405c258a, type: 2}
-  - {fileID: 2100000, guid: 20f6d22d93779de4ea6f62f8ab305593, type: 2}
-  - {fileID: 2100000, guid: 135a7036ca1a07b4e9e162d80e6b6e77, type: 2}
-  transitionSpeed: 1
+  transitionSpeed: 0.1
 --- !u!1 &993973139
 GameObject:
   m_ObjectHideFlags: 0
