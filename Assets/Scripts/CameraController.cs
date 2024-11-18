@@ -46,7 +46,7 @@ public class CameraController : MonoBehaviour
 
     void Update()
     {
-        if (!IsInteractingWithUI())
+        // if (!IsInteractingWithUI())
         {
             if (Application.platform == RuntimePlatform.Android)
             {
