@@ -35,10 +35,10 @@ public class GridManager : MonoBehaviour
     {
         _isGameOver = false;
 
+        ClearGrid();
         GenerateGrid(width, height, depth);
         PlaceMines();
         
-        ClearGrid();
     }
 
     private void Init(int width, int height, int depth)
@@ -268,18 +268,11 @@ public class GridManager : MonoBehaviour
                 Random.Range(-1f, 1f)
             ).normalized;
 
-            // 1. 移动到 (0,0,0) 位置并沿随机曲线
-            yield return block.transform.DOMove(Vector3.zero, 0.5f)
-                .SetEase(Ease.InOutQuad)
-                .AsyncWaitForCompletion();
-
-            // 2. 小幅度晃动
             yield return block.transform.DOShakePosition(1f, 0.3f)
                 .AsyncWaitForCompletion();
 
-            // 3. 飞向随机方向
-            var flyDirection = randomDirection * Random.Range(50f, 50f);
-            yield return block.transform.DOMove(flyDirection, 0.5f)
+            var flyDirection = randomDirection * Random.Range(100f, 100f);
+            yield return block.transform.DOMove(flyDirection, 0.8f)
                 .SetEase(Ease.Linear)
                 .AsyncWaitForCompletion(); 
 
