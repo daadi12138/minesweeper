@@ -468,7 +468,6 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   objectPool: {fileID: 1944198333}
-  gameOverImage: {fileID: 1613510515}
   gridWidth: 5
   gridHeight: 5
   gridDepth: 5
@@ -1039,9 +1038,11 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   target: {fileID: 752632257}
   distance: 50
+  xSpeed: 250
+  ySpeed: 120
   zoomSensitivity: 5
-  rotationSpeed: 250
-  focusSpeed: 0.2
+  positionSmoothing: 0.05
+  rotationSmoothing: 0.05
   minDistance: 3
   maxDistance: 50
   yMinLimit: 0
@@ -2611,8 +2612,8 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   prefab: {fileID: 3134496755138036429, guid: 24464cf6dc6254e18bfe7b9e1a104478, type: 3}
-  poolSize: 10
-  blockSpacing: 2
+  poolSize: 1000
+  blockSpacing: 4
 --- !u!1 &2032294886
 GameObject:
   m_ObjectHideFlags: 0

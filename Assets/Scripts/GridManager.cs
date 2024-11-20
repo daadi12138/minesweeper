@@ -1,9 +1,9 @@
 using System.Collections;
 using System.Collections.Generic;
+using System.Linq;
 using DG.Tweening;
 using UnityEngine;
 using UnityEngine.Rendering;
-using UnityEngine.UI;
 using Random = UnityEngine.Random;
 
 public class GridManager : MonoBehaviour
@@ -24,6 +24,7 @@ public class GridManager : MonoBehaviour
     private float _blockSpacing = 2f;
     private readonly List<GameObject> _blocks = new(); // 存储所有方块
     private int _completedAnimations;
+    private int _completedExplosiveAnimations;
     private GameObject _selectedBlock;
     private bool _isGameOver;
 
@@ -32,12 +33,12 @@ public class GridManager : MonoBehaviour
 
     public void GenerateNewGrid(int width, int height, int depth)
     {
-        DOTween.KillAll(); 
         _isGameOver = false;
 
-        ClearGrid();
         GenerateGrid(width, height, depth);
         PlaceMines();
+        
+        ClearGrid();
     }
 
     private void Init(int width, int height, int depth)
@@ -70,11 +71,9 @@ public class GridManager : MonoBehaviour
                 Random.Range(-100f, 100f));
             var block = objectPool.GetObject(finalPosition + randomOffset); // 从对象池获取方块
 
-            block.transform.DOKill();
             var randomDelay = Random.Range(0f, 0.1f);
-            block.transform.DOMove(finalPosition, 2f).SetEase(Ease.InOutBounce).SetDelay(randomDelay)
+            block.transform.DOMove(finalPosition, 2f).SetAutoKill(true).SetEase(Ease.InOutBounce).SetDelay(randomDelay)
                 .OnComplete(() => OnBlockAnimationComplete(totalBlocks));
-            ;
 
             block.name = $"Block_{x}_{y}_{z}";
             SetBlockColor(block);
@@ -160,8 +159,6 @@ public class GridManager : MonoBehaviour
         {
             _isGameOver = true;
             TriggerExplosiveAnimation();
-            
-            ShowGameOverUI();
         }
         else
         {
@@ -258,10 +255,13 @@ public class GridManager : MonoBehaviour
     // 触发爆炸动画
     private void TriggerExplosiveAnimation()
     {
-        foreach (var block in _blocks)
+        StartCoroutine(PlayExplosiveAnimation());
+    }
+
+    private IEnumerator PlayExplosiveAnimation()
+    {
+        foreach (var block in _blocks.ToList())
         {
-            block.transform.DOKill();
-            // 随机偏移值和中心点 (0,0,0)的方向
             var randomDirection = new Vector3(
                 Random.Range(-1f, 1f),
                 Random.Range(-1f, 1f),
@@ -269,30 +269,35 @@ public class GridManager : MonoBehaviour
             ).normalized;
 
             // 1. 移动到 (0,0,0) 位置并沿随机曲线
-            block.transform.DOMove(Vector3.zero, 0.5f)
-                .SetEase(Ease.InOutQuad) // 使用缓动曲线
-                .OnComplete(() =>
-                {
-                    // 2. 小幅度晃动
-                    block.transform.DOShakePosition(1f, 0.3f)
-                        .OnComplete(() =>
-                        {
-                            // 3. 飞向随机方向
-                            var flyDirection = randomDirection * Random.Range(20f, 20f);
-                            block.transform.DOMove(flyDirection, 1f).SetEase(Ease.InQuad)
-                                .OnComplete(() =>
-                                {
-                                    ClearGrid();
-                                });
-                        });
-                });
+            yield return block.transform.DOMove(Vector3.zero, 0.5f)
+                .SetEase(Ease.InOutQuad)
+                .AsyncWaitForCompletion();
+
+            // 2. 小幅度晃动
+            yield return block.transform.DOShakePosition(1f, 0.3f)
+                .AsyncWaitForCompletion();
+
+            // 3. 飞向随机方向
+            var flyDirection = randomDirection * Random.Range(50f, 50f);
+            yield return block.transform.DOMove(flyDirection, 0.5f)
+                .SetEase(Ease.Linear)
+                .AsyncWaitForCompletion(); 
+
+            OnBlockExplosiveAnimationComplete(_blocks.Count);
         }
+    }
+    
+    private void OnBlockExplosiveAnimationComplete(int totalBlocks)
+    {
+        _completedExplosiveAnimations++;
+        if (_completedExplosiveAnimations >= totalBlocks) ShowGameOverUI();
     }
 
     private void ClearGrid()
     {
         foreach (var block in _blocks) objectPool.ReturnObject(block);
         _completedAnimations = 0;
+        _completedExplosiveAnimations = 0;
         _blocks.Clear();
     }
 
