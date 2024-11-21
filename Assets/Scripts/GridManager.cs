@@ -36,10 +36,6 @@ public class GridManager : MonoBehaviour
 
     private void Update()
     {
-        Debug.Log($"_isGameOver: {_isGameOver}");
-        Debug.Log($"_totalBlocks: {_totalBlocks}");
-        Debug.Log($"ClearBlocks: {_clearBlocks.Count}");
-        Debug.Log($"_mineCounter: {_mineCounter}");
         if (_totalBlocks - _clearBlocks.Count <= _mineCounter && !_isGameOver)
         {
             TriggerExplosiveAnimation(_isGameOver);
@@ -302,11 +298,8 @@ public class GridManager : MonoBehaviour
                 Random.Range(-1f, 1f)
             ).normalized;
 
-            yield return block.transform.DOShakePosition(1f, 0.3f)
-                .AsyncWaitForCompletion();
-
-            var flyDirection = randomDirection * Random.Range(100f, 100f);
-            yield return block.transform.DOMove(flyDirection, 0.8f)
+            var flyDirection = randomDirection * Random.Range(20f, 20f);
+            yield return block.transform.DOMove(flyDirection, 1f)
                 .SetEase(Ease.Linear)
                 .AsyncWaitForCompletion(); 
 
@@ -318,20 +311,10 @@ public class GridManager : MonoBehaviour
     {
         foreach (var block in _blocks.ToList())
         {
-            var randomDirection = new Vector3(
-                Random.Range(-1f, 1f),
-                Random.Range(-1f, 1f),
-                Random.Range(-1f, 1f)
-            ).normalized;
-
-            yield return block.transform.DOMove(Vector3.zero, 0.3f)
-                .AsyncWaitForCompletion();
-
-            var flyDirection = randomDirection * Random.Range(100f, 100f);
-            yield return block.transform.DOMove(flyDirection, 0.8f)
-                .SetEase(Ease.Linear)
-                .AsyncWaitForCompletion(); 
-
+            yield return block.transform.DOMove(Vector3.zero, 1f)
+                .SetAutoKill(true)
+                .SetEase(Ease.InOutBounce)
+                .AsyncWaitForCompletion();;
             OnBlockExplosiveAnimationComplete(_totalBlocks);
         }
     }
@@ -354,11 +337,11 @@ public class GridManager : MonoBehaviour
     private void ShowGameOverUI()
     {
         //TODO 显示游戏结束界面
-        if (gridWidth <= 10 && !_isGameOver)
+        if (gridWidth <= 5 && !_isGameOver)
         {
-            gridWidth += 2;
+            gridWidth += 1;
             gridHeight += 1;
-            gridDepth += 2;
+            gridDepth += 1;
         }
         GenerateNewGrid(gridWidth, gridHeight, gridDepth);
     }
