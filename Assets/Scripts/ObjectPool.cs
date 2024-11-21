@@ -15,7 +15,7 @@ public class ObjectPool : MonoBehaviour
         // 初始化对象池
         for (int i = 0; i < poolSize; i++)
         {
-            var obj = Instantiate(prefab);
+            var obj = Instantiate(prefab, transform, true);
             obj.SetActive(false);
             _pool.Enqueue(obj);
         }
@@ -48,6 +48,7 @@ public class ObjectPool : MonoBehaviour
         }
         
         obj.SetActive(false);
+        obj.transform.parent = transform;
         _neighborsCache.Remove(obj); // 清除相邻缓存
         _pool.Enqueue(obj);
     }

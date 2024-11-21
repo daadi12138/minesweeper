@@ -1,9 +1,10 @@
+using System;
 using System.Collections;
 using System.Collections.Generic;
+using System.Linq;
 using DG.Tweening;
 using UnityEngine;
 using UnityEngine.Rendering;
-using UnityEngine.UI;
 using Random = UnityEngine.Random;
 
 public class GridManager : MonoBehaviour
@@ -15,30 +16,40 @@ public class GridManager : MonoBehaviour
     private static readonly int OutlineWidth = Shader.PropertyToID("_OutlineWidth");
     private static readonly int OutlineColor = Shader.PropertyToID("_OutlineColor");
 
-    public ObjectPool objectPool; // 对象池
-    public RawImage gameOverImage; // 游戏结束提示
+    public ObjectPool objectPool;
     public int gridWidth = 5;
     public int gridHeight = 5;
     public int gridDepth = 5;
-    public int mineCount = 10;
+    public Material highlightMaterial;
 
     private float _blockSpacing = 2f;
-    private readonly List<GameObject> _blocks = new(); // 存储所有方块
+    private readonly List<GameObject> _blocks = new();
+    private HashSet<GameObject> _clearBlocks = new();
     private int _completedAnimations;
+    private int _completedExplosiveAnimations;
+    private int _mineCounter;
+    private int _totalBlocks;
     private GameObject _selectedBlock;
-    private bool _isGameOver;
+    private bool _isGameOver = true;
 
-    public Material highlightMaterial;
     private Material _originalMaterial;
+
+    private void Update()
+    {
+        if (_totalBlocks - _clearBlocks.Count <= _mineCounter && !_isGameOver)
+        {
+            TriggerExplosiveAnimation(_isGameOver);
+        }
+    }
 
     public void GenerateNewGrid(int width, int height, int depth)
     {
-        gameOverImage.gameObject.SetActive(false);
         _isGameOver = false;
 
         ClearGrid();
         GenerateGrid(width, height, depth);
         PlaceMines();
+        
     }
 
     private void Init(int width, int height, int depth)
@@ -47,15 +58,16 @@ public class GridManager : MonoBehaviour
         gridWidth = width;
         gridHeight = height;
         gridDepth = depth;
+        
+        //方块总数
+        _totalBlocks = gridWidth * gridHeight * gridDepth;
+        _mineCounter = _totalBlocks * 20 / 100;
     }
 
     // 生成三维方块网格并添加动画
     private void GenerateGrid(int width, int height, int depth)
     {
         Init(width, height, depth);
-
-        //方块总数
-        var totalBlocks = gridWidth * gridHeight * gridDepth;
 
         for (var x = 0; x < gridWidth; x++)
         for (var y = 0; y < gridHeight; y++)
@@ -72,9 +84,8 @@ public class GridManager : MonoBehaviour
             var block = objectPool.GetObject(finalPosition + randomOffset); // 从对象池获取方块
 
             var randomDelay = Random.Range(0f, 0.1f);
-            block.transform.DOMove(finalPosition, 2f).SetEase(Ease.InOutBounce).SetDelay(randomDelay)
-                .OnComplete(() => OnBlockAnimationComplete(totalBlocks));
-            ;
+            block.transform.DOMove(finalPosition, 2f).SetAutoKill(true).SetEase(Ease.InOutBounce).SetDelay(randomDelay)
+                .OnComplete(() => OnBlockAnimationComplete(_totalBlocks));
 
             block.name = $"Block_{x}_{y}_{z}";
             SetBlockColor(block);
@@ -100,7 +111,14 @@ public class GridManager : MonoBehaviour
         var blockRenderer = block.GetComponent<MeshRenderer>();
         if (blockRenderer != null)
         {
-            var randomColor = new Color(Random.value, Random.value, Random.value, 0.5f);
+            float r, g, b;
+            do
+            {
+                r = Random.value;
+                g = Random.value;
+                b = Random.value;
+            } while (r + g + b < 0.1f);
+            var randomColor = new Color(r, g, b, 0.5f);
             blockRenderer.material.color = randomColor;
 
             blockRenderer.material.SetFloat(Mode, 3);
@@ -117,14 +135,14 @@ public class GridManager : MonoBehaviour
     private void PlaceMines()
     {
         var mineCounter = 0;
-        while (mineCounter < mineCount)
+        while (mineCounter < _mineCounter)
         {
             var randomIndex = Random.Range(0, _blocks.Count);
             var mineBlock = _blocks[randomIndex];
             if (mineBlock.CompareTag("Mine")) continue;
 
             mineBlock.tag = "Mine";
-            mineBlock.GetComponent<MeshRenderer>().material.color = Color.black;
+            // mineBlock.GetComponent<MeshRenderer>().material.color = Color.black;
             mineCounter++;
         }
     }
@@ -159,8 +177,7 @@ public class GridManager : MonoBehaviour
         if (block.CompareTag("Mine"))
         {
             _isGameOver = true;
-            TriggerExplosiveAnimation();
-            ShowGameOverUI();
+            TriggerExplosiveAnimation(_isGameOver);
         }
         else
         {
@@ -171,7 +188,7 @@ public class GridManager : MonoBehaviour
         ClearHighlightEffect();
         _selectedBlock = null;
     }
-    
+
     // 应用边缘特效
     private void ApplyHighlightEffect(GameObject block)
     {
@@ -221,10 +238,11 @@ public class GridManager : MonoBehaviour
             var neighbors = objectPool.GetNeighbors(block);
             SetNumbers(block, neighbors);
 
+            _clearBlocks.Add(block);
             block.transform.DOScale(new Vector3(50f, 50f, 50f), 0.1f);
             block.GetComponent<BoxCollider>().enabled = false;
             yield return new WaitForSeconds(0.05f);
-
+            
             var blockComponent = block.GetComponent<Block>();
             if (blockComponent != null)
             {
@@ -234,6 +252,8 @@ public class GridManager : MonoBehaviour
 
             foreach (var neighbor in neighbors)
             {
+                if (neighbor == null || !neighbor.activeSelf || neighbor.CompareTag("Mine")) continue;
+                
                 var neighborPosition = neighbor.transform.position;
                 if (Mathf.Abs(neighborPosition.z - blockPosition.z) < 0.01f &&
                     Vector3.Distance(new Vector3(blockPosition.x, blockPosition.y, 0),
@@ -255,44 +275,74 @@ public class GridManager : MonoBehaviour
     }
 
     // 触发爆炸动画
-    private void TriggerExplosiveAnimation()
+    private void TriggerExplosiveAnimation(Boolean isGameOver)
     {
-        foreach (var block in _blocks)
+        if (isGameOver)
         {
-            // 随机偏移值和中心点 (0,0,0)的方向
+            StartCoroutine(PlayExplosiveAnimation());
+        }
+        else
+        {
+            StartCoroutine(PlayWinExplosiveAnimation());
+        }
+        
+    }
+
+    private IEnumerator PlayExplosiveAnimation()
+    {
+        foreach (var block in _blocks.ToList())
+        {
             var randomDirection = new Vector3(
                 Random.Range(-1f, 1f),
                 Random.Range(-1f, 1f),
                 Random.Range(-1f, 1f)
             ).normalized;
 
-            // 1. 移动到 (0,0,0) 位置并沿随机曲线
-            block.transform.DOMove(Vector3.zero, 0.5f)
-                .SetEase(Ease.InOutQuad) // 使用缓动曲线
-                .OnComplete(() =>
-                {
-                    // 2. 小幅度晃动
-                    block.transform.DOShakePosition(1f, 0.3f)
-                        .OnComplete(() =>
-                        {
-                            // 3. 飞向随机方向
-                            var flyDirection = randomDirection * Random.Range(500f, 500f);
-                            block.transform.DOMove(flyDirection, 1f).SetEase(Ease.InQuad)
-                                .OnComplete(() => { ClearGrid(); });
-                        });
-                });
+            var flyDirection = randomDirection * Random.Range(50f, 50f);
+            yield return block.transform.DOMove(flyDirection, 0.5f)
+                .SetEase(Ease.Linear)
+                .AsyncWaitForCompletion(); 
+
+            OnBlockExplosiveAnimationComplete(_totalBlocks);
         }
+    }
+    
+    private IEnumerator PlayWinExplosiveAnimation()
+    {
+        foreach (var block in _blocks.ToList())
+        {
+            yield return block.transform.DOMove(Vector3.zero, 1f)
+                .SetAutoKill(true)
+                .SetEase(Ease.InOutBounce)
+                .AsyncWaitForCompletion();;
+            OnBlockExplosiveAnimationComplete(_totalBlocks);
+        }
+    }
+    
+    private void OnBlockExplosiveAnimationComplete(int totalBlocks)
+    {
+        _completedExplosiveAnimations++;
+        if (_completedExplosiveAnimations >= totalBlocks) ShowGameOverUI();
     }
 
     private void ClearGrid()
     {
         foreach (var block in _blocks) objectPool.ReturnObject(block);
         _completedAnimations = 0;
+        _completedExplosiveAnimations = 0;
+        _clearBlocks.Clear();
         _blocks.Clear();
     }
 
     private void ShowGameOverUI()
     {
-        gameOverImage.gameObject.SetActive(true);
+        //TODO 显示游戏结束界面
+        if (gridWidth <= 5 && !_isGameOver)
+        {
+            gridWidth += 1;
+            gridHeight += 1;
+            gridDepth += 1;
+        }
+        GenerateNewGrid(gridWidth, gridHeight, gridDepth);
     }
 }

@@ -9,7 +9,6 @@ public class MainMenuEvents : MonoBehaviour
     private UIDocument _document;
 
     private Button _start;
-    private Button _settings;
     private Button _quit;
 
     private void Awake()
@@ -19,9 +18,6 @@ public class MainMenuEvents : MonoBehaviour
         _start = _document.rootVisualElement.Q("Start") as Button;
         _start.RegisterCallback<ClickEvent>(OnStartButtonClicked);
 
-        _settings = _document.rootVisualElement.Q("Settings") as Button;
-        _settings.RegisterCallback<ClickEvent>(OnSettingsButtonClicked);
-
         _quit = _document.rootVisualElement.Q("Quit") as Button;
         _quit.RegisterCallback<ClickEvent>(OnQuitButtonClicked);
     }
@@ -29,13 +25,8 @@ public class MainMenuEvents : MonoBehaviour
     private void OnStartButtonClicked(ClickEvent evt)
     {
         Debug.Log("Start button clicked");
-        _gridManager.GenerateNewGrid(10, 1, 10);
+        _gridManager.GenerateNewGrid(4, 1, 4);
         GameStateManager.Instance.StartGame();
-    }
-
-    private void OnSettingsButtonClicked(ClickEvent evt)
-    {
-        Debug.Log("Settings button clicked");
     }
 
     private void OnQuitButtonClicked(ClickEvent evt)
@@ -51,7 +42,6 @@ public class MainMenuEvents : MonoBehaviour
     private void OnDestroy()
     {
         _start.UnregisterCallback<ClickEvent>(OnStartButtonClicked);
-        _settings.UnregisterCallback<ClickEvent>(OnSettingsButtonClicked);
         _quit.UnregisterCallback<ClickEvent>(OnQuitButtonClicked);
     }
 }
