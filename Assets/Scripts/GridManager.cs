@@ -142,7 +142,7 @@ public class GridManager : MonoBehaviour
             if (mineBlock.CompareTag("Mine")) continue;
 
             mineBlock.tag = "Mine";
-            mineBlock.GetComponent<MeshRenderer>().material.color = Color.black;
+            // mineBlock.GetComponent<MeshRenderer>().material.color = Color.black;
             mineCounter++;
         }
     }
@@ -298,8 +298,8 @@ public class GridManager : MonoBehaviour
                 Random.Range(-1f, 1f)
             ).normalized;
 
-            var flyDirection = randomDirection * Random.Range(20f, 20f);
-            yield return block.transform.DOMove(flyDirection, 1f)
+            var flyDirection = randomDirection * Random.Range(50f, 50f);
+            yield return block.transform.DOMove(flyDirection, 0.5f)
                 .SetEase(Ease.Linear)
                 .AsyncWaitForCompletion(); 
 
