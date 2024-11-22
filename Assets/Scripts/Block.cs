@@ -1,7 +1,9 @@
 using System;
 using System.Collections.Generic;
+using Event;
 using TMPro;
 using UnityEngine;
+using UnityEngine.Rendering;
 
 public class Block : MonoBehaviour
 {
@@ -11,6 +13,16 @@ public class Block : MonoBehaviour
     public TMP_Text right;
     public TMP_Text top;
     public TMP_Text bottom;
+    
+    private static readonly int Mode = Shader.PropertyToID("_Mode");
+    private static readonly int SrcBlend = Shader.PropertyToID("_SrcBlend");
+    private static readonly int DstBlend = Shader.PropertyToID("_DstBlend");
+    private static readonly int ZWrite = Shader.PropertyToID("_ZWrite");
+    private static readonly int OutlineWidth = Shader.PropertyToID("_OutlineWidth");
+    private static readonly int OutlineColor = Shader.PropertyToID("_OutlineColor");
+    private static readonly string AlphatestOn = "_ALPHATEST_ON";
+    private static readonly string AlphablendOn = "_ALPHABLEND_ON";
+    private static readonly string AlphapremultiplyOn = "_ALPHAPREMULTIPLY_ON";
     
     private GridManager _gridManager;
     private readonly HashSet<GameObject> _processedMines = new HashSet<GameObject>();
@@ -22,11 +34,18 @@ public class Block : MonoBehaviour
         { "Z", 0 }
     };
     
+    
     public Dictionary<string, int> MineCountsByPlane
     {
         get { return _mineCountsByPlane; }
     }
-    
+
+    private void Start()
+    {
+        EventDispatcher.instance.Regist("OnBlockClicked", OnBlockClicked);
+        EventDispatcher.instance.Regist("OnReset", OnReset);
+    }
+
     private void Awake()
     {
         _initialScale = transform.localScale;
@@ -43,6 +62,12 @@ public class Block : MonoBehaviour
         ResetState();
     }
 
+    private void OnDestroy()
+    {
+        EventDispatcher.instance.UnRegist("OnBlockClicked", OnBlockClicked);
+        EventDispatcher.instance.UnRegist("OnReset", OnReset);
+    }
+
     public void Initialize(GridManager manager)
     {
         _gridManager = manager;
@@ -50,6 +75,7 @@ public class Block : MonoBehaviour
 
     private void OnMouseDown()
     {
+        EventDispatcher.instance.DispatcherEvent("OnBlockClicked", this);
         _gridManager.OnBlockClicked(gameObject);
     }
     
@@ -152,5 +178,54 @@ public class Block : MonoBehaviour
         _processedMines.Clear();
 
         ResetTextValues();
+    }
+    
+    private void OnBlockClicked(params object[] args)
+    {
+        if (args[0] is Block block)
+        {
+            if (block == this) return;
+            // 判断是否在点击方块的 x, y, z 平面上
+            var clickedPosition = block.transform.position;
+            if (Mathf.Abs(clickedPosition.x - transform.position.x) < 0.01f || 
+                Mathf.Abs(clickedPosition.y - transform.position.y) < 0.01f || 
+                Mathf.Abs(clickedPosition.z - transform.position.z) < 0.01f)
+            {
+                SetTransparency(0.8f, false);
+            }
+            else
+            {
+                SetTransparency(0.1f, true);
+            }
+        }
+        else
+        {
+            Debug.LogError("OnBlockClicked 参数类型错误：" + args[0]?.GetType());
+        }
+    }
+
+    private void OnReset(object eventData)
+    {
+        SetTransparency(0.8f, false);
+    }
+    
+    private void SetTransparency(float alpha, Boolean isHide)
+    {
+        var blockRenderer = GetComponent<MeshRenderer>();
+        Color color = blockRenderer.material.color;
+        color.a = alpha;
+        blockRenderer.material.color = color;
+
+        // 设置材质的渲染模式为透明
+        blockRenderer.material.SetFloat(Mode, 3);
+        blockRenderer.material.SetInt(SrcBlend, (int)BlendMode.SrcAlpha);
+        blockRenderer.material.SetInt(DstBlend, (int)BlendMode.OneMinusSrcAlpha);
+        blockRenderer.material.SetInt(ZWrite, 0);
+        blockRenderer.material.DisableKeyword(AlphatestOn);
+        blockRenderer.material.EnableKeyword(AlphablendOn);
+        blockRenderer.material.DisableKeyword(AlphapremultiplyOn);
+        blockRenderer.material.renderQueue = 3000;
+
+        GetComponent<BoxCollider>().enabled = !isHide;
     }
 }

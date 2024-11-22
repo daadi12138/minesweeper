@@ -4,8 +4,6 @@ using System.Collections.Generic;
 using System.Linq;
 using DG.Tweening;
 using UnityEngine;
-using UnityEngine.Rendering;
-using UnityEngine.UI;
 using static UnityEngine.Rendering.BlendMode;
 using Random = UnityEngine.Random;
 
@@ -333,7 +331,7 @@ public class GridManager : MonoBehaviour
         _clearBlocks.Clear();
         _blocks.Clear();
     }
-
+    
     private void ShowGameOverUI()
     {
         //TODO 显示游戏结束界面
