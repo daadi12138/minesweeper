@@ -5,6 +5,8 @@ using System.Linq;
 using DG.Tweening;
 using UnityEngine;
 using UnityEngine.Rendering;
+using UnityEngine.UI;
+using static UnityEngine.Rendering.BlendMode;
 using Random = UnityEngine.Random;
 
 public class GridManager : MonoBehaviour
@@ -15,7 +17,10 @@ public class GridManager : MonoBehaviour
     private static readonly int ZWrite = Shader.PropertyToID("_ZWrite");
     private static readonly int OutlineWidth = Shader.PropertyToID("_OutlineWidth");
     private static readonly int OutlineColor = Shader.PropertyToID("_OutlineColor");
-
+    private static readonly string AlphatestOn = "_ALPHATEST_ON";
+    private static readonly string AlphablendOn = "_ALPHABLEND_ON";
+    private static readonly string AlphapremultiplyOn = "_ALPHAPREMULTIPLY_ON";
+        
     public ObjectPool objectPool;
     public int gridWidth = 5;
     public int gridHeight = 5;
@@ -88,7 +93,7 @@ public class GridManager : MonoBehaviour
                 .OnComplete(() => OnBlockAnimationComplete(_totalBlocks));
 
             block.name = $"Block_{x}_{y}_{z}";
-            SetBlockColor(block);
+            SetBlockColor(block, x);
 
             block.transform.parent = transform;
             _blocks.Add(block);
@@ -106,28 +111,23 @@ public class GridManager : MonoBehaviour
         if (_completedAnimations >= totalBlocks) objectPool.CacheNeighbors(_blocks); // 计算相邻方块
     }
 
-    private void SetBlockColor(GameObject block)
+    public void SetBlockColor(GameObject block, int layer)
     {
         var blockRenderer = block.GetComponent<MeshRenderer>();
         if (blockRenderer != null)
         {
-            float r, g, b;
-            do
-            {
-                r = Random.value;
-                g = Random.value;
-                b = Random.value;
-            } while (r + g + b < 0.1f);
-            var randomColor = new Color(r, g, b, 0.5f);
-            blockRenderer.material.color = randomColor;
+            // 获取颜色（根据层级）
+            var selectedColor = BlockColor.GetColorByLayer(layer);
+            blockRenderer.material.color = selectedColor;
 
+            // 设置半透明材质
             blockRenderer.material.SetFloat(Mode, 3);
-            blockRenderer.material.SetInt(SrcBlend, (int)BlendMode.SrcAlpha);
-            blockRenderer.material.SetInt(DstBlend, (int)BlendMode.OneMinusSrcAlpha);
+            blockRenderer.material.SetInt(SrcBlend, (int)SrcAlpha);
+            blockRenderer.material.SetInt(DstBlend, (int)OneMinusSrcAlpha);
             blockRenderer.material.SetInt(ZWrite, 0);
-            blockRenderer.material.DisableKeyword("_ALPHATEST_ON");
-            blockRenderer.material.EnableKeyword("_ALPHABLEND_ON");
-            blockRenderer.material.DisableKeyword("_ALPHAPREMULTIPLY_ON");
+            blockRenderer.material.DisableKeyword(AlphatestOn);
+            blockRenderer.material.EnableKeyword(AlphablendOn);
+            blockRenderer.material.DisableKeyword(AlphapremultiplyOn);
             blockRenderer.material.renderQueue = 3000;
         }
     }

@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using TMPro;
 using UnityEngine;
@@ -92,19 +93,43 @@ public class Block : MonoBehaviour
         {
             front.text = _mineCountsByPlane["X"].ToString();
             back.text = _mineCountsByPlane["X"].ToString();
+            SetFontColor(plane, new[] { front, back });
         }
         else if (plane == "Y")
         {
             left.text = _mineCountsByPlane["Y"].ToString();
             right.text = _mineCountsByPlane["Y"].ToString();
+            SetFontColor(plane, new[] { left, right });
         }
         else if (plane == "Z")
         {
             top.text = _mineCountsByPlane["Z"].ToString();
             bottom.text = _mineCountsByPlane["Z"].ToString();
+            SetFontColor(plane, new[] { top, bottom });
         }
     }
-    
+
+    private void SetFontColor(String plane, TMP_Text[] texts)
+    {
+        if (_mineCountsByPlane[plane].ToString().Equals("1") || _mineCountsByPlane[plane].ToString().Equals("2") || _mineCountsByPlane[plane].ToString().Equals("3"))
+        {
+            texts[0].color = texts[1].color = Color.blue;
+        }
+        else if (_mineCountsByPlane[plane].ToString().Equals("4") || _mineCountsByPlane[plane].ToString().Equals("5") || _mineCountsByPlane[plane].ToString().Equals("6"))
+        {
+            texts[0].color = texts[1].color = Color.green;
+        }
+        else if (_mineCountsByPlane[plane].ToString().Equals("7") || _mineCountsByPlane[plane].ToString().Equals("8"))
+        {
+            texts[0].color = texts[1].color = Color.red;
+        }
+        else
+        {
+            //兜底规则
+            texts[0].color = texts[1].color = Color.black;
+        }
+    }
+
     private void ResetTextValues()
     {
         front.text = "";
