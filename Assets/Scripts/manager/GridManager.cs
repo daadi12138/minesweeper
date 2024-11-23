@@ -3,6 +3,7 @@ using System.Collections;
 using System.Collections.Generic;
 using System.Linq;
 using DG.Tweening;
+using Event;
 using UnityEngine;
 using static UnityEngine.Rendering.BlendMode;
 using Random = UnityEngine.Random;
@@ -34,8 +35,14 @@ public class GridManager : MonoBehaviour
     private int _totalBlocks;
     private GameObject _selectedBlock;
     private bool _isGameOver = true;
-
+    private LongPressHandler _longPressHandler;
+    
     private Material _originalMaterial;
+
+    private void Start()
+    {
+        EventDispatcher.instance.Regist("OnLongPressTriggered", HandleLongPress);
+    }
 
     private void Update()
     {
@@ -43,6 +50,11 @@ public class GridManager : MonoBehaviour
         {
             TriggerExplosiveAnimation(_isGameOver);
         }
+    }
+
+    private void OnDestroy()
+    {
+        EventDispatcher.instance.UnRegist("OnLongPressTriggered", HandleLongPress);
     }
 
     public void GenerateNewGrid(int width, int height, int depth)
@@ -140,7 +152,7 @@ public class GridManager : MonoBehaviour
             if (mineBlock.CompareTag("Mine")) continue;
 
             mineBlock.tag = "Mine";
-            // mineBlock.GetComponent<MeshRenderer>().material.color = Color.black;
+            mineBlock.GetComponent<MeshRenderer>().material.color = Color.black;
             mineCounter++;
         }
     }
@@ -185,6 +197,19 @@ public class GridManager : MonoBehaviour
         // 清除当前选择
         ClearHighlightEffect();
         _selectedBlock = null;
+    }
+    
+    private void HandleLongPress(params object[] args)
+    {
+        if (args[0] is GameObject block)
+        {
+            if (_selectedBlock == block)
+            {
+                // 清除当前选择
+                ClearHighlightEffect();
+                _selectedBlock = null;
+            }
+        }
     }
 
     // 应用边缘特效
@@ -237,15 +262,18 @@ public class GridManager : MonoBehaviour
             SetNumbers(block, neighbors);
 
             _clearBlocks.Add(block);
-            block.transform.DOScale(new Vector3(50f, 50f, 50f), 0.1f);
-            block.GetComponent<BoxCollider>().enabled = false;
+            if (!block.CompareTag("MineMark"))
+            {
+                block.transform.DOScale(new Vector3(50f, 50f, 50f), 0.1f);
+                block.GetComponent<BoxCollider>().enabled = false;
+            }
             yield return new WaitForSeconds(0.05f);
             
             var blockComponent = block.GetComponent<Block>();
             if (blockComponent != null)
             {
                 var minesCounts = blockComponent.MineCountsByPlane;
-                if (minesCounts["X"] == 0 && minesCounts["Y"] == 0 && minesCounts["Z"] == 0) block.SetActive(false);
+                if (minesCounts["X"] == 0 && minesCounts["Y"] == 0 && minesCounts["Z"] == 0 && !block.CompareTag("MineMark")) block.SetActive(false);
             }
 
             foreach (var neighbor in neighbors)
@@ -256,17 +284,17 @@ public class GridManager : MonoBehaviour
                 if (Mathf.Abs(neighborPosition.z - blockPosition.z) < 0.01f &&
                     Vector3.Distance(new Vector3(blockPosition.x, blockPosition.y, 0),
                         new Vector3(neighborPosition.x, neighborPosition.y, 0)) <= _blockSpacing)
-                    if (neighbor.activeSelf && !neighbor.CompareTag("Mine"))
+                    if (neighbor.activeSelf && (!neighbor.CompareTag("Mine")))
                         queue.Enqueue(neighbor);
                 if (Mathf.Abs(neighborPosition.y - blockPosition.y) < 0.01f &&
                     Vector3.Distance(new Vector3(blockPosition.x, 0, blockPosition.z),
                         new Vector3(neighborPosition.x, 0, neighborPosition.z)) <= _blockSpacing)
-                    if (neighbor.activeSelf && !neighbor.CompareTag("Mine"))
+                    if (neighbor.activeSelf && (!neighbor.CompareTag("Mine")))
                         queue.Enqueue(neighbor);
                 if (Mathf.Abs(neighborPosition.x - blockPosition.x) < 0.01f &&
                     Vector3.Distance(new Vector3(0, blockPosition.y, blockPosition.z),
                         new Vector3(0, neighborPosition.y, neighborPosition.z)) <= _blockSpacing)
-                    if (neighbor.activeSelf && !neighbor.CompareTag("Mine"))
+                    if (neighbor.activeSelf && (!neighbor.CompareTag("Mine")))
                         queue.Enqueue(neighbor);
             }
         }
@@ -340,6 +368,7 @@ public class GridManager : MonoBehaviour
             gridWidth += 1;
             gridHeight += 1;
             gridDepth += 1;
+            _isGameOver = !_isGameOver;
         }
         GenerateNewGrid(gridWidth, gridHeight, gridDepth);
     }
