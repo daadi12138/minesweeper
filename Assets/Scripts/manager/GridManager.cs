@@ -258,11 +258,12 @@ public class GridManager : MonoBehaviour
             var block = queue.Dequeue();
             if (block == null || !block.activeSelf) continue;
 
+            Boolean isMarked = block.GetComponent<Block>().isMarked;
             var neighbors = objectPool.GetNeighbors(block);
             SetNumbers(block, neighbors);
 
             _clearBlocks.Add(block);
-            if (!block.CompareTag("MineMark"))
+            if (!isMarked)
             {
                 block.transform.DOScale(new Vector3(50f, 50f, 50f), 0.1f);
                 block.GetComponent<BoxCollider>().enabled = false;
@@ -273,7 +274,7 @@ public class GridManager : MonoBehaviour
             if (blockComponent != null)
             {
                 var minesCounts = blockComponent.MineCountsByPlane;
-                if (minesCounts["X"] == 0 && minesCounts["Y"] == 0 && minesCounts["Z"] == 0 && !block.CompareTag("MineMark")) block.SetActive(false);
+                if (minesCounts["X"] == 0 && minesCounts["Y"] == 0 && minesCounts["Z"] == 0 && !blockComponent.isMarked) block.SetActive(false);
             }
 
             foreach (var neighbor in neighbors)

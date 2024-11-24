@@ -104,15 +104,6 @@ public class LongPressHandler : MonoBehaviour
             if (blockMarked != null) blockMarked.SetActive(_isMarked);
         }
 
-        if (_isMarked)
-        {
-            _tag = gameObject.tag;
-            gameObject.tag = "MineMark";
-        }
-        else
-        {
-            gameObject.tag = _tag;
-        }
-        
+        GetComponent<Block>().isMarked = _isMarked;
     }
 }

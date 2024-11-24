@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using Event;
 using TMPro;
@@ -24,7 +25,7 @@ public class Block : MonoBehaviour
     private GridManager _gridManager;
     private readonly HashSet<GameObject> _processedMines = new();
     private Vector3 _initialScale;
-
+    public Boolean isMarked = false; 
     public Dictionary<string, int> MineCountsByPlane { get; } = new()
     {
         { "X", 0 },
@@ -69,7 +70,7 @@ public class Block : MonoBehaviour
 
     private void OnMouseDown()
     {
-        if (!CompareTag("MineMark"))
+        if (!isMarked)
         {
             EventDispatcher.instance.DispatcherEvent("OnBlockClicked", this);
             _gridManager.OnBlockClicked(gameObject);
@@ -95,7 +96,7 @@ public class Block : MonoBehaviour
         if (Mathf.Abs(minePosition.x - blockPosition.x) < 0.01f) // 同Y-Z平面
         {
             MineCountsByPlane["Y"]++;
-            if (!CompareTag("MineMark"))
+            if (!isMarked)
             {
                 UpdateTextOnPlane("Y");
             }
@@ -104,7 +105,7 @@ public class Block : MonoBehaviour
         if (Mathf.Abs(minePosition.y - blockPosition.y) < 0.01f) // 同X-Z平面
         {
             MineCountsByPlane["Z"]++;
-            if (!CompareTag("MineMark"))
+            if (!isMarked)
             {
                 UpdateTextOnPlane("Z");
             }
@@ -113,7 +114,7 @@ public class Block : MonoBehaviour
         if (Mathf.Abs(minePosition.z - blockPosition.z) < 0.01f) // 同X-Y平面
         {
             MineCountsByPlane["X"]++;
-            if (!CompareTag("MineMark"))
+            if (!isMarked)
             {
                 UpdateTextOnPlane("X");
             }
@@ -227,7 +228,7 @@ public class Block : MonoBehaviour
         blockRenderer.material.DisableKeyword(AlphapremultiplyOn);
         blockRenderer.material.renderQueue = 3000;
 
-        if (!CompareTag("MineMark"))
+        if (!isMarked)
         {
             GetComponent<BoxCollider>().enabled = !isHide;
         }
