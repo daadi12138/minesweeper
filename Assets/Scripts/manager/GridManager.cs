@@ -152,7 +152,7 @@ public class GridManager : MonoBehaviour
             if (mineBlock.CompareTag("Mine")) continue;
 
             mineBlock.tag = "Mine";
-            mineBlock.GetComponent<MeshRenderer>().material.color = Color.black;
+            // mineBlock.GetComponent<MeshRenderer>().material.color = Color.black;
             mineCounter++;
         }
     }
