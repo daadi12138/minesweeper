@@ -32,7 +32,7 @@ public class DoubleClickArea : MonoBehaviour
         float timeSinceLastTap = Time.time - lastTapTime;
         if (timeSinceLastTap <= doubleTapThreshold) // 检查是否为双击
         {
-            if (Vector2.Distance(lastTapPosition, tapPosition) < 50) // 确保两次点击的距离较近
+            if (Vector2.Distance(lastTapPosition, tapPosition) < 1) // 确保两次点击的距离较近
             {
                 EventDispatcher.instance.DispatcherEvent("OnReset");
             }

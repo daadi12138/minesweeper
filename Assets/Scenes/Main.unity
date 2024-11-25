@@ -515,7 +515,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: a3932674c41e4e409a77209e5bc4efc6, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  backgroundMusicClip: {fileID: 8300000, guid: e3cd39dd7b0f2ef419f89bbc24c0ffc4, type: 3}
+  backgroundMusicClip: {fileID: 8300000, guid: 186fd39677e901e409aa9a72903848ed, type: 3}
 --- !u!1 &963194225
 GameObject:
   m_ObjectHideFlags: 0
