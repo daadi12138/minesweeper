@@ -1,3 +1,4 @@
+using DG.Tweening;
 using Event;
 using UnityEngine;
 
@@ -16,6 +17,15 @@ public class LongPressHandler : MonoBehaviour
     private Camera _mainCamera;
     private Vector2 lastTapPosition;
     private string _tag;
+    private Vector3[] _markerOffsets =
+    {
+        Vector3.up * 2f,      // 上
+        Vector3.down * 2f,    // 下
+        Vector3.left * 2f,    // 左
+        Vector3.right * 2f,   // 右
+        Vector3.forward * 2f, // 前
+        Vector3.back * 2f     // 后
+    };
 
     private void Start()
     {
@@ -88,7 +98,6 @@ public class LongPressHandler : MonoBehaviour
         return false;
     }
 
-    // ReSharper disable Unity.PerformanceAnalysis
     private void TriggerIsMarked()
     {
         _isMarked = !_isMarked;
@@ -99,9 +108,21 @@ public class LongPressHandler : MonoBehaviour
 
     private void SetMark()
     {
-        foreach (var blockMarked in blockMarkeds)
+        for (int i = 0; i < 6; i++)
         {
-            if (blockMarked != null) blockMarked.SetActive(_isMarked);
+            var blockMarked = blockMarkeds[i];
+            if (blockMarked != null)
+            {
+                blockMarked.SetActive(_isMarked);
+                
+                transform.DOShakeRotation(0.5f)
+                    .SetEase(Ease.InSine)
+                    .OnComplete(() =>
+                    {
+                        transform.rotation = Quaternion.Euler(Vector3.zero);
+                        blockMarked.transform.DOScale(0.15f, 0.3f).SetEase(Ease.OutBack);
+                    });
+            }
         }
 
         GetComponent<Block>().isMarked = _isMarked;

@@ -721,6 +721,7 @@ MonoBehaviour:
   right: {fileID: 8977618232831965677}
   top: {fileID: 1113409045907658778}
   bottom: {fileID: 2283296082091203981}
+  isMarked: 0
 --- !u!114 &3289767509140467225
 MonoBehaviour:
   m_ObjectHideFlags: 0

@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using Event;
+using Manager;
 using TMPro;
 using UnityEngine;
 using UnityEngine.Rendering;
