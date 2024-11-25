@@ -4,10 +4,10 @@ namespace Manager
 {
     public class GameInitManager: MonoBehaviour
     {
-        public AudioClip backgroundMusicClip;
         private void Start()
         {
-            SoundManager.Instance.PlayBackgroundMusic(backgroundMusicClip);
+            var soundManager = GetComponent<SoundManager>();
+            SoundManager.Instance.PlayBackgroundMusic(soundManager.defaultBackgroundMusic);
         }
 
         private void OnDestroy()

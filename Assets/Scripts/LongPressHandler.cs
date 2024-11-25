@@ -17,15 +17,6 @@ public class LongPressHandler : MonoBehaviour
     private Camera _mainCamera;
     private Vector2 lastTapPosition;
     private string _tag;
-    private Vector3[] _markerOffsets =
-    {
-        Vector3.up * 2f,      // 上
-        Vector3.down * 2f,    // 下
-        Vector3.left * 2f,    // 左
-        Vector3.right * 2f,   // 右
-        Vector3.forward * 2f, // 前
-        Vector3.back * 2f     // 后
-    };
 
     private void Start()
     {

@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using DG.Tweening;
 using Event;
 using Manager;
 using TMPro;
@@ -15,6 +16,7 @@ public class Block : MonoBehaviour
     public TMP_Text top;
     public TMP_Text bottom;
 
+    [Header("长按标记相关")] public GameObject[] blockMarkeds;
     private static readonly int Mode = Shader.PropertyToID("_Mode");
     private static readonly int SrcBlend = Shader.PropertyToID("_SrcBlend");
     private static readonly int DstBlend = Shader.PropertyToID("_DstBlend");
@@ -26,7 +28,8 @@ public class Block : MonoBehaviour
     private GridManager _gridManager;
     private readonly HashSet<GameObject> _processedMines = new();
     private Vector3 _initialScale;
-    public Boolean isMarked = false; 
+    public Boolean isMarked = false;
+
     public Dictionary<string, int> MineCountsByPlane { get; } = new()
     {
         { "X", 0 },
@@ -36,9 +39,16 @@ public class Block : MonoBehaviour
 
     private void Start()
     {
-        EventDispatcher.instance.Regist("OnBlockClicked", OnBlockClicked);
         EventDispatcher.instance.Regist("OnReset", OnReset);
         EventDispatcher.instance.Regist("OnLongPressTriggered", HandleLongPress);
+        EventDispatcher.instance.Regist("OnSingleTap", OnBlockClicked);
+    }
+
+    private void OnDestroy()
+    {
+        EventDispatcher.instance.UnRegist("OnReset", OnReset);
+        EventDispatcher.instance.UnRegist("OnLongPressTriggered", HandleLongPress);
+        EventDispatcher.instance.UnRegist("OnSingleTap", OnBlockClicked);
     }
 
     private void Awake()
@@ -57,25 +67,9 @@ public class Block : MonoBehaviour
         ResetState();
     }
 
-    private void OnDestroy()
-    {
-        EventDispatcher.instance.UnRegist("OnBlockClicked", OnBlockClicked);
-        EventDispatcher.instance.UnRegist("OnReset", OnReset);
-        EventDispatcher.instance.UnRegist("OnLongPressTriggered", HandleLongPress);
-    }
-
     public void Initialize(GridManager manager)
     {
         _gridManager = manager;
-    }
-
-    private void OnMouseDown()
-    {
-        if (!isMarked)
-        {
-            EventDispatcher.instance.DispatcherEvent("OnBlockClicked", this);
-            _gridManager.OnBlockClicked(gameObject);
-        }
     }
 
     public void AddMine(GameObject block, GameObject neighbor)
@@ -189,6 +183,11 @@ public class Block : MonoBehaviour
 
     private void OnBlockClicked(params object[] args)
     {
+        if (!isMarked)
+        {
+            _gridManager.OnBlockClicked(gameObject);
+        }
+        
         if (args[0] is Block block)
         {
             if (block == this) return;
@@ -234,11 +233,33 @@ public class Block : MonoBehaviour
             GetComponent<BoxCollider>().enabled = !isHide;
         }
     }
-    
+
     private void HandleLongPress(params object[] args)
     {
         UpdateTextOnPlane("X");
         UpdateTextOnPlane("Y");
         UpdateTextOnPlane("Z");
+
+        SetMark();
+    }
+
+    private void SetMark()
+    {
+        for (int i = 0; i < blockMarkeds.Length; i++)
+        {
+            var blockMarked = blockMarkeds[i];
+            if (blockMarked != null)
+            {
+                blockMarked.SetActive(isMarked);
+                // 触发动画
+                transform.DOShakeRotation(0.5f)
+                    .SetEase(Ease.InSine)
+                    .OnComplete(() =>
+                    {
+                        transform.rotation = Quaternion.Euler(Vector3.zero);
+                        blockMarked.transform.DOScale(0.15f, 0.3f).SetEase(Ease.OutBack);
+                    });
+            }
+        }
     }
 }

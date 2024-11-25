@@ -63,7 +63,7 @@ namespace Manager
             // 初始化背景音乐音源
             if (backgroundMusicSource == null)
             {
-                backgroundMusicSource = gameObject.AddComponent<AudioSource>();
+                backgroundMusicSource = gameObject.GetComponent<AudioSource>();
                 backgroundMusicSource.loop = true;
                 backgroundMusicSource.volume = musicVolume;
             }

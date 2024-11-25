@@ -622,7 +622,7 @@ GameObject:
   - component: {fileID: 7172985071349297469}
   - component: {fileID: 7044155831996612209}
   - component: {fileID: 7712535765522887389}
-  - component: {fileID: 3289767509140467225}
+  - component: {fileID: 3953587578103720503}
   m_Layer: 0
   m_Name: cube
   m_TagString: Untagged
@@ -721,8 +721,15 @@ MonoBehaviour:
   right: {fileID: 8977618232831965677}
   top: {fileID: 1113409045907658778}
   bottom: {fileID: 2283296082091203981}
+  blockMarkeds:
+  - {fileID: 839529449465087841}
+  - {fileID: 637973217471297501}
+  - {fileID: 8869642901824753136}
+  - {fileID: 4917469536853581858}
+  - {fileID: 257023893595010758}
+  - {fileID: 9041061139632991461}
   isMarked: 0
---- !u!114 &3289767509140467225
+--- !u!114 &3953587578103720503
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -731,17 +738,11 @@ MonoBehaviour:
   m_GameObject: {fileID: 3134496755138036429}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 73d3c1810229a4ce283969cca0e390d2, type: 3}
+  m_Script: {fileID: 11500000, guid: 833cf619e9aec4b5c8d92c8825a1d0ac, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
   longPressDuration: 1
-  blockMarkeds:
-  - {fileID: 839529449465087841}
-  - {fileID: 637973217471297501}
-  - {fileID: 8869642901824753136}
-  - {fileID: 4917469536853581858}
-  - {fileID: 257023893595010758}
-  - {fileID: 9041061139632991461}
+  doubleTapThreshold: 0.3
 --- !u!1 &4917469536853581858
 GameObject:
   m_ObjectHideFlags: 0
