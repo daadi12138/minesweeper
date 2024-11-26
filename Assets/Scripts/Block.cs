@@ -38,16 +38,16 @@ public class Block : MonoBehaviour
 
     private void Start()
     {
-        EventDispatcher.instance.Regist("OnSingleTap", OnBlockClicked);
-        EventDispatcher.instance.Regist("OnLongPressTriggered", HandleLongPress);
-        EventDispatcher.instance.Regist("OnDoubleTap", OnReset);
+        EventDispatcher.instance.Regist(InteractionEvents.OnSingleTap, OnBlockClicked);
+        EventDispatcher.instance.Regist(InteractionEvents.OnLongPressTriggered, HandleLongPress);
+        EventDispatcher.instance.Regist(InteractionEvents.OnDoubleTapEmptyArea, OnReset);
     }
 
     private void OnDestroy()
     {
-        EventDispatcher.instance.UnRegist("OnSingleTap", OnBlockClicked);
-        EventDispatcher.instance.UnRegist("OnLongPressTriggered", HandleLongPress);
-        EventDispatcher.instance.UnRegist("OnDoubleTap", OnReset);
+        EventDispatcher.instance.UnRegist(InteractionEvents.OnSingleTap, OnBlockClicked);
+        EventDispatcher.instance.UnRegist(InteractionEvents.OnLongPressTriggered, HandleLongPress);
+        EventDispatcher.instance.UnRegist(InteractionEvents.OnDoubleTapEmptyArea, OnReset);
     }
 
     private void Awake()

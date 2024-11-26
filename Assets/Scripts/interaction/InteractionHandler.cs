@@ -214,6 +214,11 @@ namespace Interaction
         {
             EventDispatcher.instance.DispatcherEvent(InteractionEvents.OnDoubleTap);
         }
+        
+        private void ExecuteDoubleTapEmptyArea()
+        {
+            EventDispatcher.instance.DispatcherEvent(InteractionEvents.OnDoubleTapEmptyArea);
+        }
 
         private void ExecuteLongPress()
         {
