@@ -1,11 +1,12 @@
 using Event;
 using UnityEngine;
 
-namespace interaction
+namespace Interaction
 {
     public class InteractionHandler : MonoBehaviour
     {
-        [Header("交互时间设置")] public float longPressDuration = 1.0f; // 长按触发时间
+        [Header("交互时间设置")] 
+        public float longPressDuration = 1.0f; // 长按触发时间
         public float doubleTapThreshold = 0.3f; // 双击检测时间阈值
 
         private enum InteractionState
@@ -28,12 +29,16 @@ namespace interaction
 
         private void Start()
         {
-            _mainCamera = Camera.main;
+            _mainCamera = Camera.main; // 初始化主摄像机
+            if (_mainCamera == null)
+            {
+                Debug.LogError("未找到主摄像机，请确保场景中存在带有 'MainCamera' 标签的摄像机。");
+            }
         }
 
         private void Update()
         {
-            _interactionTimer += Time.deltaTime;
+            _interactionTimer += Time.deltaTime; // 更新计时器
             HandleInput();
             HandleInteractionState();
         }
@@ -51,8 +56,7 @@ namespace interaction
                 }
             }
 
-            if (Input.GetMouseButtonUp(0) || (Input.touchCount > 0 &&
-                                              Input.GetTouch(0).phase is TouchPhase.Ended or TouchPhase.Canceled))
+            if (Input.GetMouseButtonUp(0) || (Input.touchCount > 0 && Input.GetTouch(0).phase is TouchPhase.Ended or TouchPhase.Canceled))
             {
                 _isPressing = false;
 
@@ -69,24 +73,20 @@ namespace interaction
             switch (_interactionState)
             {
                 case InteractionState.Idle:
-                    // 空闲状态，不处理任何交互逻辑
                     break;
 
                 case InteractionState.SingleTapPending:
                     if (_isPressing && _interactionTimer >= longPressDuration)
                     {
-                        // 触发长按逻辑
                         _interactionState = InteractionState.LongPressing;
                         ExecuteLongPress();
                     }
                     else if (!_isPressing && _interactionTimer < doubleTapThreshold)
                     {
-                        // 抬起后，短时间内等待双击判定
                         _interactionState = InteractionState.DoubleTapPending;
                     }
                     else if (!_isPressing && _interactionTimer >= doubleTapThreshold)
                     {
-                        // 单击确认
                         ExecuteSingleTap();
                         _interactionState = InteractionState.Idle;
                     }
@@ -96,26 +96,25 @@ namespace interaction
                 case InteractionState.DoubleTapPending:
                     if (_isPressing && _interactionTimer < doubleTapThreshold)
                     {
-                        // 双击确认
                         ExecuteDoubleTap();
                         _interactionState = InteractionState.Idle;
                     }
                     else if (_interactionTimer >= doubleTapThreshold)
                     {
-                        // 超时，回到空闲状态
                         _interactionState = InteractionState.Idle;
                     }
 
                     break;
 
                 case InteractionState.LongPressing:
-                    // 长按中保持状态，直到用户松开
                     break;
             }
         }
 
         private bool IsObjectHitByRay()
         {
+            if (_mainCamera == null) return false;
+
             Ray ray = _mainCamera.ScreenPointToRay(Input.mousePosition);
             if (Physics.Raycast(ray, out RaycastHit hit))
             {
@@ -128,13 +127,13 @@ namespace interaction
         private void ExecuteSingleTap()
         {
             Debug.Log("单击事件触发");
-            EventDispatcher.instance.DispatcherEvent("OnSingleTap", gameObject);
+            EventDispatcher.instance.DispatcherEvent(InteractionEvents.OnSingleTap, gameObject);
         }
 
         private void ExecuteDoubleTap()
         {
             Debug.Log("双击事件触发");
-            EventDispatcher.instance.DispatcherEvent("OnReset");
+            EventDispatcher.instance.DispatcherEvent(InteractionEvents.OnDoubleTap);
         }
 
         private void ExecuteLongPress()
@@ -142,7 +141,8 @@ namespace interaction
             Debug.Log("长按事件触发");
             _longPressTriggered = true;
             _isMarked = !_isMarked;
-            EventDispatcher.instance.DispatcherEvent("OnLongPressTriggered", gameObject);
+
+            EventDispatcher.instance.DispatcherEvent(InteractionEvents.OnLongPressTriggered, gameObject);
         }
     }
 }

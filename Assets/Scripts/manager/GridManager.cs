@@ -37,7 +37,6 @@ namespace Manager
         private int _totalBlocks;
         private GameObject _selectedBlock;
         private bool _isGameOver = true;
-        private LongPressHandler _longPressHandler;
 
         private Material _originalMaterial;
 
