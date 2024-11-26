@@ -135,16 +135,8 @@ namespace Interaction
                             _interactionState = InteractionState.Idle;
                         }
 
-                        if (Input.touchCount == 0)
-                        {
-                            _lastTapPosition = Vector3.zero;
-                        }
-                        else
-                        {
-                            _lastTapPosition = Input.mousePosition;
-                        }
+                        _lastTapPosition = Input.mousePosition;
                     }
-
                     break;
                 case InteractionState.DoubleTapPending:
                     if (_isPressing)
@@ -166,7 +158,6 @@ namespace Interaction
                             _interactionState = InteractionState.Idle;
                         }
                     }
-
                     break;
                 case InteractionState.LongPressing:
                     break;
@@ -204,8 +195,7 @@ namespace Interaction
 
         private void ExecuteDoubleTap()
         {
-            Debug.Log("Double tap");
-            EventDispatcher.instance.DispatcherEvent(InteractionEvents.OnDoubleTap);
+            EventDispatcher.instance.DispatcherEvent(InteractionEvents.OnDoubleTap, gameObject);
         }
 
         private void ExecuteLongPress()
