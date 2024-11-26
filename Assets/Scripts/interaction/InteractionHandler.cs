@@ -21,7 +21,6 @@ namespace Interaction
 
         private float _interactionTimer = 0f;
         private bool _isPressing = false;
-        private bool _longPressTriggered = false;
 
         private Camera _mainCamera;
 
@@ -52,7 +51,6 @@ namespace Interaction
                     _isPressing = true;
                     _interactionState = InteractionState.SingleTapPending;
                     _interactionTimer = 0f;
-                    _longPressTriggered = false;
                 }
             }
 
@@ -60,7 +58,6 @@ namespace Interaction
             {
                 _isPressing = false;
 
-                // 如果处于长按中，抬起后重置状态
                 if (_interactionState == InteractionState.LongPressing)
                 {
                     _interactionState = InteractionState.Idle;
@@ -139,7 +136,6 @@ namespace Interaction
         private void ExecuteLongPress()
         {
             Debug.Log("长按事件触发");
-            _longPressTriggered = true;
             _isMarked = !_isMarked;
 
             EventDispatcher.instance.DispatcherEvent(InteractionEvents.OnLongPressTriggered, gameObject);
