@@ -10,8 +10,8 @@ namespace Interaction
         public float maxDoubleTapDistance = 50.0f;
         public float maxLongPressMoveDistance = 10.0f;
 
-        private Vector3 _initialPressPosition;
-        private Vector3 _lastTapPosition;
+        private Vector3 _initialPressPosition = Vector3.zero;
+        private Vector3 _lastTapPosition = Vector3.zero;
 
         private enum InteractionState
         {
@@ -47,32 +47,64 @@ namespace Interaction
 
         private void HandleInput()
         {
-            if (Input.GetMouseButtonDown(0) || (Input.touchCount > 0 && Input.GetTouch(0).phase == TouchPhase.Began))
+            if (Input.touchCount > 0)
             {
-                var mousePosition = Input.mousePosition;
-                if (IsObjectHitByRay())
+                // 触摸控制
+                Touch firstTouch = Input.GetTouch(0);
+                if (firstTouch.phase == TouchPhase.Began)
                 {
-                    _initialPressPosition = mousePosition;
-                    switch (_interactionState)
+                    var mousePosition = firstTouch.position;
+                    if (IsObjectHitByRay())
                     {
-                        case InteractionState.Idle:
-                            _interactionState = InteractionState.SingleTapPending;
-                            _interactionTimer = 0f;
-                            _isPressing = true;
-                            break;
-                        case InteractionState.DoubleTapPending or InteractionState.SingleTapPending:
-                            _isPressing = true;
-                            break;
+                        _initialPressPosition = mousePosition;
+                        switch (_interactionState)
+                        {
+                            case InteractionState.Idle:
+                                _interactionState = InteractionState.SingleTapPending;
+                                _interactionTimer = 0f;
+                                _isPressing = true;
+                                break;
+                            case InteractionState.DoubleTapPending or InteractionState.SingleTapPending:
+                                _isPressing = true;
+                                break;
+                        }
                     }
                 }
+
+                if (firstTouch.phase is TouchPhase.Ended or TouchPhase.Canceled)
+                {
+                    _isPressing = false;
+
+                    if (_interactionState == InteractionState.LongPressing) _interactionState = InteractionState.Idle;
+                }
             }
-
-            if (Input.GetMouseButtonUp(0) || (Input.touchCount > 0 &&
-                                              Input.GetTouch(0).phase is TouchPhase.Ended or TouchPhase.Canceled))
+            else
             {
-                _isPressing = false;
+                //鼠标操作
+                if (Input.GetMouseButtonDown(0))
+                {
+                    if (IsObjectHitByRay())
+                    {
+                        switch (_interactionState)
+                        {
+                            case InteractionState.Idle:
+                                _interactionState = InteractionState.SingleTapPending;
+                                _interactionTimer = 0f;
+                                _isPressing = true;
+                                break;
+                            case InteractionState.DoubleTapPending or InteractionState.SingleTapPending:
+                                _isPressing = true;
+                                break;
+                        }
+                    }
+                }
 
-                if (_interactionState == InteractionState.LongPressing) _interactionState = InteractionState.Idle;
+                if (Input.GetMouseButtonUp(0))
+                {
+                    _isPressing = false;
+
+                    if (_interactionState == InteractionState.LongPressing) _interactionState = InteractionState.Idle;
+                }
             }
         }
 
@@ -85,9 +117,14 @@ namespace Interaction
                 case InteractionState.SingleTapPending:
                     if (_isPressing)
                     {
+                        Vector3 clickPosition = Input.mousePosition;
+                        if (Input.touchCount == 0)
+                        {
+                            clickPosition = Vector3.zero;
+                        }
                         // 用户在按下时，判断是否达到长按阈值
                         if (_interactionTimer >= longPressDuration &&
-                            Vector2.Distance(_initialPressPosition, Input.mousePosition) <= maxLongPressMoveDistance)
+                            Vector2.Distance(_initialPressPosition, clickPosition) <= maxLongPressMoveDistance)
                         {
                             _interactionState = InteractionState.LongPressing;
                             ExecuteLongPress();

@@ -114,8 +114,7 @@ namespace Manager
                 var touchDeltaMag = (touch0.position - touch1.position).magnitude;
 
                 var deltaMagnitudeDiff = prevTouchDeltaMag - touchDeltaMag;
-                _targetDistance = Mathf.Clamp(_targetDistance + deltaMagnitudeDiff * zoomSensitivity * 0.01f,
-                    minDistance, maxDistance);
+                _targetDistance = Mathf.Clamp(_targetDistance + deltaMagnitudeDiff * zoomSensitivity * 0.01f, minDistance, maxDistance);
             }
         }
 
