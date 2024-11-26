@@ -54,7 +54,7 @@ namespace Interaction
                 if (firstTouch.phase == TouchPhase.Began)
                 {
                     var mousePosition = firstTouch.position;
-                    if (IsObjectHitByRay())
+                    if (IsObjectHitByRay() && Input.touchCount == 1)
                     {
                         _initialPressPosition = mousePosition;
                         switch (_interactionState)
@@ -179,8 +179,28 @@ namespace Interaction
         {
             if (!_mainCamera) return false;
 
-            var ray = _mainCamera.ScreenPointToRay(Input.mousePosition);
-            if (Physics.Raycast(ray, out var hit)) return hit.collider.gameObject == gameObject;
+            if (Input.GetMouseButtonDown(0))
+            {
+                Ray ray = _mainCamera.ScreenPointToRay(Input.mousePosition);
+                if (Physics.Raycast(ray, out var hit))
+                {
+                    return hit.collider.gameObject == gameObject;
+                }
+            }
+
+            if (Input.touchCount > 0)
+            {
+                Touch touch = Input.GetTouch(0);
+
+                if (touch.phase == TouchPhase.Began)
+                {
+                    Ray ray = _mainCamera.ScreenPointToRay(touch.position);
+                    if (Physics.Raycast(ray, out var hit))
+                    {
+                        return hit.collider.gameObject == gameObject;
+                    }
+                }
+            }
 
             return false;
         }
