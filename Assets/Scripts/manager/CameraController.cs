@@ -159,10 +159,6 @@ namespace Manager
                 var objectSize = targetRenderer.bounds.extents.magnitude;
                 maxDistance = Mathf.Max(maxDistance, objectSize * 2.5f);
             }
-            else
-            {
-                Debug.LogWarning("Target does not have a Renderer component.");
-            }
         }
 
         private static float ClampAngle(float angle, float min, float max)
