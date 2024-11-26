@@ -38,16 +38,14 @@ public class Block : MonoBehaviour
 
     private void Start()
     {
-        EventDispatcher.instance.Regist(InteractionEvents.OnSingleTap, OnBlockClicked);
+        EventDispatcher.instance.Regist(InteractionEvents.OnDoubleTap, OnBlockSelected);
         EventDispatcher.instance.Regist(InteractionEvents.OnLongPressTriggered, HandleLongPress);
-        EventDispatcher.instance.Regist(InteractionEvents.OnDoubleTapEmptyArea, OnReset);
     }
 
     private void OnDestroy()
     {
-        EventDispatcher.instance.UnRegist(InteractionEvents.OnSingleTap, OnBlockClicked);
+        EventDispatcher.instance.UnRegist(InteractionEvents.OnDoubleTap, OnBlockSelected);
         EventDispatcher.instance.UnRegist(InteractionEvents.OnLongPressTriggered, HandleLongPress);
-        EventDispatcher.instance.UnRegist(InteractionEvents.OnDoubleTapEmptyArea, OnReset);
     }
 
     private void Awake()
@@ -171,14 +169,10 @@ public class Block : MonoBehaviour
         ResetTextValues();
     }
 
-    private void OnBlockClicked(params object[] args)
+    private void OnBlockSelected(params object[] args)
     {
         if (args[0] is GameObject block)
         {
-            if (block == gameObject)
-            {
-                if (!isMarked) _gridManager.OnBlockClicked(gameObject);
-            }
             // 判断是否在点击方块的 x, y, z 平面上
             var clickedPosition = block.transform.position;
             if (Mathf.Abs(clickedPosition.x - transform.position.x) < 0.01f ||
@@ -194,7 +188,7 @@ public class Block : MonoBehaviour
         }
     }
 
-    private void OnReset(params object[] args)
+    public void Reset()
     {
         SetTransparency(0.8f, false);
     }

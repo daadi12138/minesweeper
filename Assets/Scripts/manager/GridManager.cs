@@ -42,7 +42,8 @@ namespace Manager
 
         private void Start()
         {
-            // EventDispatcher.instance.Regist("OnLongPressTriggered", HandleLongPress);
+            
+            EventDispatcher.instance.Regist(InteractionEvents.OnSingleTap, BlockReset);
         }
 
         private void Update()
@@ -53,7 +54,7 @@ namespace Manager
 
         private void OnDestroy()
         {
-            // EventDispatcher.instance.UnRegist("OnLongPressTriggered", HandleLongPress);
+            EventDispatcher.instance.UnRegist(InteractionEvents.OnSingleTap, BlockReset);
         }
 
         public void GenerateNewGrid(int width, int height, int depth)
@@ -152,7 +153,6 @@ namespace Manager
                 if (mineBlock.CompareTag("Mine")) continue;
 
                 mineBlock.tag = "Mine";
-                // mineBlock.GetComponent<MeshRenderer>().material.color = Color.black;
                 mineCounter++;
             }
         }
@@ -163,23 +163,6 @@ namespace Manager
             foreach (var neighbor in blocks)
                 if (neighbor.CompareTag("Mine"))
                     blockComponent.AddMine(obj, neighbor);
-        }
-
-        public void OnBlockClicked(GameObject block)
-        {
-            if (_isGameOver) return;
-
-            if (_selectedBlock == block)
-            {
-                ConfirmBlockClick(block);
-            }
-            else
-            {
-                ClearHighlightEffect();
-
-                _selectedBlock = block;
-                ApplyHighlightEffect(block);
-            }
         }
 
         private void ConfirmBlockClick(GameObject block)
@@ -199,15 +182,24 @@ namespace Manager
             _selectedBlock = null;
         }
 
-        private void HandleLongPress(params object[] args)
+        private void BlockReset(params object[] args)
         {
-            if (args[0] is GameObject block)
-                if (_selectedBlock == block)
+            if (_isGameOver) return;
+
+            if (args[0] is GameObject obj)
+            {
+                if (_selectedBlock == obj)
                 {
-                    // 清除当前选择
-                    ClearHighlightEffect();
-                    _selectedBlock = null;
+                    ConfirmBlockClick(obj);
                 }
+                else
+                {
+                    ClearHighlightEffect();
+
+                    _selectedBlock = obj;
+                    ApplyHighlightEffect(obj);
+                }
+            }
         }
 
         // 应用边缘特效

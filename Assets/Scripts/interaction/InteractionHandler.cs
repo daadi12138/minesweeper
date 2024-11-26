@@ -50,7 +50,7 @@ namespace Interaction
             if (Input.touchCount > 0)
             {
                 // 触摸控制
-                Touch firstTouch = Input.GetTouch(0);
+                var firstTouch = Input.GetTouch(0);
                 if (firstTouch.phase == TouchPhase.Began)
                 {
                     var mousePosition = firstTouch.position;
@@ -82,9 +82,7 @@ namespace Interaction
             {
                 //鼠标操作
                 if (Input.GetMouseButtonDown(0))
-                {
                     if (IsObjectHitByRay())
-                    {
                         switch (_interactionState)
                         {
                             case InteractionState.Idle:
@@ -96,8 +94,6 @@ namespace Interaction
                                 _isPressing = true;
                                 break;
                         }
-                    }
-                }
 
                 if (Input.GetMouseButtonUp(0))
                 {
@@ -117,14 +113,9 @@ namespace Interaction
                 case InteractionState.SingleTapPending:
                     if (_isPressing)
                     {
-                        Vector3 clickPosition = Input.mousePosition;
-                        if (Input.touchCount == 0)
-                        {
-                            clickPosition = Vector3.zero;
-                        }
                         // 用户在按下时，判断是否达到长按阈值
                         if (_interactionTimer >= longPressDuration &&
-                            Vector2.Distance(_initialPressPosition, clickPosition) <= maxLongPressMoveDistance)
+                            Vector2.Distance(_initialPressPosition, Input.mousePosition) <= maxLongPressMoveDistance)
                         {
                             _interactionState = InteractionState.LongPressing;
                             ExecuteLongPress();
@@ -144,7 +135,14 @@ namespace Interaction
                             _interactionState = InteractionState.Idle;
                         }
 
-                        _lastTapPosition = Input.mousePosition;
+                        if (Input.touchCount == 0)
+                        {
+                            _lastTapPosition = Vector3.zero;
+                        }
+                        else
+                        {
+                            _lastTapPosition = Input.mousePosition;
+                        }
                     }
 
                     break;
@@ -181,24 +179,18 @@ namespace Interaction
 
             if (Input.GetMouseButtonDown(0))
             {
-                Ray ray = _mainCamera.ScreenPointToRay(Input.mousePosition);
-                if (Physics.Raycast(ray, out var hit))
-                {
-                    return hit.collider.gameObject == gameObject;
-                }
+                var ray = _mainCamera.ScreenPointToRay(Input.mousePosition);
+                if (Physics.Raycast(ray, out var hit)) return hit.collider.gameObject == gameObject;
             }
 
             if (Input.touchCount > 0)
             {
-                Touch touch = Input.GetTouch(0);
+                var touch = Input.GetTouch(0);
 
                 if (touch.phase == TouchPhase.Began)
                 {
-                    Ray ray = _mainCamera.ScreenPointToRay(touch.position);
-                    if (Physics.Raycast(ray, out var hit))
-                    {
-                        return hit.collider.gameObject == gameObject;
-                    }
+                    var ray = _mainCamera.ScreenPointToRay(touch.position);
+                    if (Physics.Raycast(ray, out var hit)) return hit.collider.gameObject == gameObject;
                 }
             }
 
@@ -212,12 +204,8 @@ namespace Interaction
 
         private void ExecuteDoubleTap()
         {
+            Debug.Log("Double tap");
             EventDispatcher.instance.DispatcherEvent(InteractionEvents.OnDoubleTap);
-        }
-        
-        private void ExecuteDoubleTapEmptyArea()
-        {
-            EventDispatcher.instance.DispatcherEvent(InteractionEvents.OnDoubleTapEmptyArea);
         }
 
         private void ExecuteLongPress()
