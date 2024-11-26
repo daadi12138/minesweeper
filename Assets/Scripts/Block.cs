@@ -1,4 +1,3 @@
-using System;
 using System.Collections.Generic;
 using DG.Tweening;
 using Event;
@@ -28,7 +27,7 @@ public class Block : MonoBehaviour
     private GridManager _gridManager;
     private readonly HashSet<GameObject> _processedMines = new();
     private Vector3 _initialScale;
-    public Boolean isMarked = false;
+    public bool isMarked;
 
     public Dictionary<string, int> MineCountsByPlane { get; } = new()
     {
@@ -91,28 +90,19 @@ public class Block : MonoBehaviour
         if (Mathf.Abs(minePosition.x - blockPosition.x) < 0.01f) // 同Y-Z平面
         {
             MineCountsByPlane["Y"]++;
-            if (!isMarked)
-            {
-                UpdateTextOnPlane("Y");
-            }
+            if (!isMarked) UpdateTextOnPlane("Y");
         }
 
         if (Mathf.Abs(minePosition.y - blockPosition.y) < 0.01f) // 同X-Z平面
         {
             MineCountsByPlane["Z"]++;
-            if (!isMarked)
-            {
-                UpdateTextOnPlane("Z");
-            }
+            if (!isMarked) UpdateTextOnPlane("Z");
         }
 
         if (Mathf.Abs(minePosition.z - blockPosition.z) < 0.01f) // 同X-Y平面
         {
             MineCountsByPlane["X"]++;
-            if (!isMarked)
-            {
-                UpdateTextOnPlane("X");
-            }
+            if (!isMarked) UpdateTextOnPlane("X");
         }
     }
 
@@ -183,14 +173,12 @@ public class Block : MonoBehaviour
 
     private void OnBlockClicked(params object[] args)
     {
-        if (!isMarked)
+        if (args[0] is GameObject block)
         {
-            _gridManager.OnBlockClicked(gameObject);
-        }
-        
-        if (args[0] is Block block)
-        {
-            if (block == this) return;
+            if (block == gameObject)
+            {
+                if (!isMarked) _gridManager.OnBlockClicked(gameObject);
+            }
             // 判断是否在点击方块的 x, y, z 平面上
             var clickedPosition = block.transform.position;
             if (Mathf.Abs(clickedPosition.x - transform.position.x) < 0.01f ||
@@ -228,10 +216,7 @@ public class Block : MonoBehaviour
         blockRenderer.material.DisableKeyword(AlphapremultiplyOn);
         blockRenderer.material.renderQueue = 3000;
 
-        if (!isMarked)
-        {
-            GetComponent<BoxCollider>().enabled = !isHide;
-        }
+        if (!isMarked) GetComponent<BoxCollider>().enabled = !isHide;
     }
 
     private void HandleLongPress(params object[] args)
@@ -240,23 +225,29 @@ public class Block : MonoBehaviour
         UpdateTextOnPlane("Y");
         UpdateTextOnPlane("Z");
 
-        SetMark();
+        if (args[0] is GameObject block)
+            if (block == gameObject)
+            {
+                isMarked = !isMarked;
+                SetMark(gameObject);
+            }
     }
 
-    private void SetMark()
+    private void SetMark(GameObject block)
     {
-        for (int i = 0; i < blockMarkeds.Length; i++)
+        for (var i = 0; i < blockMarkeds.Length; i++)
         {
-            var blockMarked = blockMarkeds[i];
+            var component = block.GetComponent<Block>();
+            var blockMarked = component.blockMarkeds[i];
             if (blockMarked != null)
             {
                 blockMarked.SetActive(isMarked);
                 // 触发动画
-                transform.DOShakeRotation(0.5f)
+                block.transform.DOShakeRotation(0.5f)
                     .SetEase(Ease.InSine)
                     .OnComplete(() =>
                     {
-                        transform.rotation = Quaternion.Euler(Vector3.zero);
+                        block.transform.rotation = Quaternion.Euler(Vector3.zero);
                         blockMarked.transform.DOScale(0.15f, 0.3f).SetEase(Ease.OutBack);
                     });
             }
