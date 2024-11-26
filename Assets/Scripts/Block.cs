@@ -24,7 +24,6 @@ public class Block : MonoBehaviour
     private static readonly string AlphablendOn = "_ALPHABLEND_ON";
     private static readonly string AlphapremultiplyOn = "_ALPHAPREMULTIPLY_ON";
 
-    private GridManager _gridManager;
     private readonly HashSet<GameObject> _processedMines = new();
     private Vector3 _initialScale;
     public bool isMarked;
