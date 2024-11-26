@@ -7,6 +7,11 @@ namespace Interaction
     {
         [Header("交互时间设置")] public float longPressDuration = 1.0f;
         public float doubleTapThreshold = 0.3f;
+        public float maxDoubleTapDistance = 50.0f;
+        public float maxLongPressMoveDistance = 10.0f;
+
+        private Vector3 _initialPressPosition;
+        private Vector3 _lastTapPosition;
 
         private enum InteractionState
         {
@@ -29,7 +34,8 @@ namespace Interaction
         {
             _mainCamera = Camera.main;
             if (_mainCamera == null)
-                Debug.LogError("The main camera was not found. Please ensure that there is a camera with the 'MainCamera' tag in the scene.");
+                Debug.LogError(
+                    "The main camera was not found. Please ensure that there is a camera with the 'MainCamera' tag in the scene.");
         }
 
         private void Update()
@@ -42,7 +48,11 @@ namespace Interaction
         private void HandleInput()
         {
             if (Input.GetMouseButtonDown(0) || (Input.touchCount > 0 && Input.GetTouch(0).phase == TouchPhase.Began))
+            {
+                var mousePosition = Input.mousePosition;
                 if (IsObjectHitByRay())
+                {
+                    _initialPressPosition = mousePosition;
                     switch (_interactionState)
                     {
                         case InteractionState.Idle:
@@ -54,8 +64,11 @@ namespace Interaction
                             _isPressing = true;
                             break;
                     }
+                }
+            }
 
-            if (Input.GetMouseButtonUp(0) || (Input.touchCount > 0 && Input.GetTouch(0).phase is TouchPhase.Ended or TouchPhase.Canceled))
+            if (Input.GetMouseButtonUp(0) || (Input.touchCount > 0 &&
+                                              Input.GetTouch(0).phase is TouchPhase.Ended or TouchPhase.Canceled))
             {
                 _isPressing = false;
 
@@ -73,7 +86,8 @@ namespace Interaction
                     if (_isPressing)
                     {
                         // 用户在按下时，判断是否达到长按阈值
-                        if (_interactionTimer >= longPressDuration)
+                        if (_interactionTimer >= longPressDuration &&
+                            Vector2.Distance(_initialPressPosition, Input.mousePosition) <= maxLongPressMoveDistance)
                         {
                             _interactionState = InteractionState.LongPressing;
                             ExecuteLongPress();
@@ -82,7 +96,8 @@ namespace Interaction
                     else
                     {
                         // 用户松开后，判断是否属于双击或者单击
-                        if (_interactionTimer < doubleTapThreshold)
+                        if (_interactionTimer < doubleTapThreshold &&
+                            Vector2.Distance(_lastTapPosition, Input.mousePosition) <= maxDoubleTapDistance)
                         {
                             _interactionState = InteractionState.DoubleTapPending;
                         }
@@ -91,6 +106,8 @@ namespace Interaction
                             ExecuteSingleTap();
                             _interactionState = InteractionState.Idle;
                         }
+
+                        _lastTapPosition = Input.mousePosition;
                     }
 
                     break;
@@ -98,7 +115,8 @@ namespace Interaction
                     if (_isPressing)
                     {
                         // 如果检测到第二次点击且时间在双击阈值内，触发双击事件
-                        if (_interactionTimer < doubleTapThreshold)
+                        if (_interactionTimer < doubleTapThreshold &&
+                            Vector2.Distance(_lastTapPosition, Input.mousePosition) <= maxDoubleTapDistance)
                         {
                             ExecuteDoubleTap();
                             _interactionState = InteractionState.Idle;

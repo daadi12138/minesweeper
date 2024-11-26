@@ -21,7 +21,7 @@ namespace Manager
         public float maxDistance = 50f;
 
         // 垂直角度限制
-        public float yMinLimit;
+        public float yMinLimit = -20f;
         public float yMaxLimit = 80f;
 
         private float _x;
@@ -29,19 +29,22 @@ namespace Manager
         private float _targetDistance;
 
         // 初始摄像机位置和角度
-        private Vector3 initialPosition;
-        private Quaternion initialRotation;
+        private Vector3 _initialPosition;
+        private Quaternion _initialRotation;
 
         private void Start()
         {
+            // 初始化角度
             var angles = transform.eulerAngles;
             _x = angles.y;
             _y = angles.x;
             _targetDistance = distance;
 
-            initialPosition = transform.position; // 记录初始位置
-            initialRotation = transform.rotation; // 记录初始旋转
+            // 记录初始位置和旋转
+            _initialPosition = transform.position;
+            _initialRotation = transform.rotation;
 
+            // 计算目标物体的最大距离
             CalculateMaxDistance();
         }
 
@@ -67,10 +70,14 @@ namespace Manager
         {
             if (target)
             {
+                // 限制垂直旋转角度
                 _y = ClampAngle(_y, yMinLimit, yMaxLimit);
+
+                // 计算目标旋转
                 var targetRotation = Quaternion.Euler(_y, _x, 0);
                 var targetPosition = targetRotation * new Vector3(0.0f, 0.0f, -_targetDistance) + target.position;
 
+                // 平滑过渡
                 transform.rotation = Quaternion.Slerp(transform.rotation, targetRotation, rotationSmoothing);
                 transform.position = Vector3.Lerp(transform.position, targetPosition, positionSmoothing);
             }
@@ -132,7 +139,16 @@ namespace Manager
             var scroll = Input.GetAxis("Mouse ScrollWheel");
             if (scroll != 0.0f)
                 _targetDistance = Mathf.Clamp(_targetDistance - scroll * zoomSensitivity, minDistance, maxDistance);
+
+            // 计算实际的缩放距离
             distance = Mathf.Lerp(distance, _targetDistance, Time.deltaTime * zoomSensitivity);
+
+            // 添加碰撞检测，确保相机不会穿越物体
+            RaycastHit hit;
+            if (Physics.Raycast(transform.position, -transform.forward, out hit, _targetDistance))
+            {
+                _targetDistance = hit.distance; // 根据碰撞调整距离
+            }
         }
 
         private void CalculateMaxDistance()
@@ -142,6 +158,10 @@ namespace Manager
             {
                 var objectSize = targetRenderer.bounds.extents.magnitude;
                 maxDistance = Mathf.Max(maxDistance, objectSize * 2.5f);
+            }
+            else
+            {
+                Debug.LogWarning("Target does not have a Renderer component.");
             }
         }
 
@@ -154,10 +174,11 @@ namespace Manager
 
         private void ResetCameraPosition()
         {
-            transform.position = initialPosition;
-            transform.rotation = initialRotation;
-            _x = initialRotation.eulerAngles.y;
-            _y = initialRotation.eulerAngles.x;
+            // 重置相机位置和旋转
+            transform.position = _initialPosition;
+            transform.rotation = _initialRotation;
+            _x = _initialRotation.eulerAngles.y;
+            _y = _initialRotation.eulerAngles.x;
             _targetDistance = distance;
         }
     }
