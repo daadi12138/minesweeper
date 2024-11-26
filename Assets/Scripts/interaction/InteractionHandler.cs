@@ -29,8 +29,7 @@ namespace Interaction
         {
             _mainCamera = Camera.main;
             if (_mainCamera == null)
-                Debug.LogError(
-                    "The main camera was not found. Please ensure that there is a camera with the 'MainCamera' tag in the scene.");
+                Debug.LogError("The main camera was not found. Please ensure that there is a camera with the 'MainCamera' tag in the scene.");
         }
 
         private void Update()
@@ -44,7 +43,6 @@ namespace Interaction
         {
             if (Input.GetMouseButtonDown(0) || (Input.touchCount > 0 && Input.GetTouch(0).phase == TouchPhase.Began))
                 if (IsObjectHitByRay())
-                {
                     switch (_interactionState)
                     {
                         case InteractionState.Idle:
@@ -56,7 +54,6 @@ namespace Interaction
                             _isPressing = true;
                             break;
                     }
-                }
 
             if (Input.GetMouseButtonUp(0) || (Input.touchCount > 0 && Input.GetTouch(0).phase is TouchPhase.Ended or TouchPhase.Canceled))
             {
@@ -109,8 +106,12 @@ namespace Interaction
                     }
                     else
                     {
-                        // 如果等待超时且没有第二次点击，则返回 Idle 状态
-                        if (_interactionTimer >= doubleTapThreshold) _interactionState = InteractionState.Idle;
+                        // 如果等待超时且没有第二次点击，则触发单击并返回 Idle 状态
+                        if (_interactionTimer >= doubleTapThreshold)
+                        {
+                            ExecuteSingleTap();
+                            _interactionState = InteractionState.Idle;
+                        }
                     }
 
                     break;
@@ -121,7 +122,7 @@ namespace Interaction
 
         private bool IsObjectHitByRay()
         {
-            if (_mainCamera == null) return false;
+            if (!_mainCamera) return false;
 
             var ray = _mainCamera.ScreenPointToRay(Input.mousePosition);
             if (Physics.Raycast(ray, out var hit)) return hit.collider.gameObject == gameObject;
@@ -131,19 +132,16 @@ namespace Interaction
 
         private void ExecuteSingleTap()
         {
-            Debug.Log("单击事件触发");
             EventDispatcher.instance.DispatcherEvent(InteractionEvents.OnSingleTap, gameObject);
         }
 
         private void ExecuteDoubleTap()
         {
-            Debug.Log("双击事件触发");
             EventDispatcher.instance.DispatcherEvent(InteractionEvents.OnDoubleTap);
         }
 
         private void ExecuteLongPress()
         {
-            Debug.Log("长按事件触发");
             _isMarked = !_isMarked;
 
             EventDispatcher.instance.DispatcherEvent(InteractionEvents.OnLongPressTriggered, gameObject);
