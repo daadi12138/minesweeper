@@ -42,7 +42,7 @@ namespace Manager
 
         private void Start()
         {
-            EventDispatcher.instance.Regist("OnLongPressTriggered", HandleLongPress);
+            // EventDispatcher.instance.Regist("OnLongPressTriggered", HandleLongPress);
         }
 
         private void Update()
@@ -53,7 +53,7 @@ namespace Manager
 
         private void OnDestroy()
         {
-            EventDispatcher.instance.UnRegist("OnLongPressTriggered", HandleLongPress);
+            // EventDispatcher.instance.UnRegist("OnLongPressTriggered", HandleLongPress);
         }
 
         public void GenerateNewGrid(int width, int height, int depth)

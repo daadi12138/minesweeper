@@ -5,9 +5,8 @@ namespace Interaction
 {
     public class InteractionHandler : MonoBehaviour
     {
-        [Header("交互时间设置")] 
-        public float longPressDuration = 1.0f; // 长按触发时间
-        public float doubleTapThreshold = 0.3f; // 双击检测时间阈值
+        [Header("交互时间设置")] public float longPressDuration = 1.0f;
+        public float doubleTapThreshold = 0.3f;
 
         private enum InteractionState
         {
@@ -19,25 +18,24 @@ namespace Interaction
 
         private InteractionState _interactionState = InteractionState.Idle;
 
-        private float _interactionTimer = 0f;
-        private bool _isPressing = false;
+        private float _interactionTimer;
+        private bool _isPressing;
 
         private Camera _mainCamera;
 
-        private bool _isMarked = false;
+        private bool _isMarked;
 
         private void Start()
         {
-            _mainCamera = Camera.main; // 初始化主摄像机
+            _mainCamera = Camera.main;
             if (_mainCamera == null)
-            {
-                Debug.LogError("未找到主摄像机，请确保场景中存在带有 'MainCamera' 标签的摄像机。");
-            }
+                Debug.LogError(
+                    "The main camera was not found. Please ensure that there is a camera with the 'MainCamera' tag in the scene.");
         }
 
         private void Update()
         {
-            _interactionTimer += Time.deltaTime; // 更新计时器
+            _interactionTimer += Time.deltaTime;
             HandleInput();
             HandleInteractionState();
         }
@@ -45,23 +43,26 @@ namespace Interaction
         private void HandleInput()
         {
             if (Input.GetMouseButtonDown(0) || (Input.touchCount > 0 && Input.GetTouch(0).phase == TouchPhase.Began))
-            {
                 if (IsObjectHitByRay())
                 {
-                    _isPressing = true;
-                    _interactionState = InteractionState.SingleTapPending;
-                    _interactionTimer = 0f;
+                    switch (_interactionState)
+                    {
+                        case InteractionState.Idle:
+                            _interactionState = InteractionState.SingleTapPending;
+                            _interactionTimer = 0f;
+                            _isPressing = true;
+                            break;
+                        case InteractionState.DoubleTapPending or InteractionState.SingleTapPending:
+                            _isPressing = true;
+                            break;
+                    }
                 }
-            }
 
             if (Input.GetMouseButtonUp(0) || (Input.touchCount > 0 && Input.GetTouch(0).phase is TouchPhase.Ended or TouchPhase.Canceled))
             {
                 _isPressing = false;
 
-                if (_interactionState == InteractionState.LongPressing)
-                {
-                    _interactionState = InteractionState.Idle;
-                }
+                if (_interactionState == InteractionState.LongPressing) _interactionState = InteractionState.Idle;
             }
         }
 
@@ -71,38 +72,48 @@ namespace Interaction
             {
                 case InteractionState.Idle:
                     break;
-
                 case InteractionState.SingleTapPending:
-                    if (_isPressing && _interactionTimer >= longPressDuration)
+                    if (_isPressing)
                     {
-                        _interactionState = InteractionState.LongPressing;
-                        ExecuteLongPress();
+                        // 用户在按下时，判断是否达到长按阈值
+                        if (_interactionTimer >= longPressDuration)
+                        {
+                            _interactionState = InteractionState.LongPressing;
+                            ExecuteLongPress();
+                        }
                     }
-                    else if (!_isPressing && _interactionTimer < doubleTapThreshold)
+                    else
                     {
-                        _interactionState = InteractionState.DoubleTapPending;
-                    }
-                    else if (!_isPressing && _interactionTimer >= doubleTapThreshold)
-                    {
-                        ExecuteSingleTap();
-                        _interactionState = InteractionState.Idle;
+                        // 用户松开后，判断是否属于双击或者单击
+                        if (_interactionTimer < doubleTapThreshold)
+                        {
+                            _interactionState = InteractionState.DoubleTapPending;
+                        }
+                        else
+                        {
+                            ExecuteSingleTap();
+                            _interactionState = InteractionState.Idle;
+                        }
                     }
 
                     break;
-
                 case InteractionState.DoubleTapPending:
-                    if (_isPressing && _interactionTimer < doubleTapThreshold)
+                    if (_isPressing)
                     {
-                        ExecuteDoubleTap();
-                        _interactionState = InteractionState.Idle;
+                        // 如果检测到第二次点击且时间在双击阈值内，触发双击事件
+                        if (_interactionTimer < doubleTapThreshold)
+                        {
+                            ExecuteDoubleTap();
+                            _interactionState = InteractionState.Idle;
+                        }
                     }
-                    else if (_interactionTimer >= doubleTapThreshold)
+                    else
                     {
-                        _interactionState = InteractionState.Idle;
+                        // 如果等待超时且没有第二次点击，则返回 Idle 状态
+                        if (_interactionTimer >= doubleTapThreshold) _interactionState = InteractionState.Idle;
                     }
 
                     break;
-
                 case InteractionState.LongPressing:
                     break;
             }
@@ -112,11 +123,8 @@ namespace Interaction
         {
             if (_mainCamera == null) return false;
 
-            Ray ray = _mainCamera.ScreenPointToRay(Input.mousePosition);
-            if (Physics.Raycast(ray, out RaycastHit hit))
-            {
-                return hit.collider.gameObject == gameObject;
-            }
+            var ray = _mainCamera.ScreenPointToRay(Input.mousePosition);
+            if (Physics.Raycast(ray, out var hit)) return hit.collider.gameObject == gameObject;
 
             return false;
         }
