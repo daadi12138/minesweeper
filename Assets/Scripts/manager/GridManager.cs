@@ -110,7 +110,6 @@ namespace Manager
                 _blocks.Add(block);
 
                 block.AddComponent<BoxCollider>();
-                block.GetComponent<Block>().Initialize(this);
             }
         }
 

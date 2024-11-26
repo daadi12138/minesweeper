@@ -63,11 +63,6 @@ public class Block : MonoBehaviour
         ResetState();
     }
 
-    public void Initialize(GridManager manager)
-    {
-        _gridManager = manager;
-    }
-
     public void AddMine(GameObject block, GameObject neighbor)
     {
         SetTNumbers(block, neighbor);
