@@ -743,6 +743,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   longPressDuration: 1
   doubleTapThreshold: 0.3
+  maxDoubleTapDistance: 50
+  maxLongPressMoveDistance: 10
 --- !u!1 &4917469536853581858
 GameObject:
   m_ObjectHideFlags: 0

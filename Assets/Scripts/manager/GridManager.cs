@@ -43,7 +43,7 @@ namespace Manager
         private void Start()
         {
             
-            EventDispatcher.instance.Regist(InteractionEvents.OnSingleTap, BlockReset);
+            // EventDispatcher.instance.Regist(InteractionEvents.OnSingleTap, BlockReset);
         }
 
         private void Update()
@@ -54,7 +54,7 @@ namespace Manager
 
         private void OnDestroy()
         {
-            EventDispatcher.instance.UnRegist(InteractionEvents.OnSingleTap, BlockReset);
+            // EventDispatcher.instance.UnRegist(InteractionEvents.OnSingleTap, BlockReset);
         }
 
         public void GenerateNewGrid(int width, int height, int depth)
