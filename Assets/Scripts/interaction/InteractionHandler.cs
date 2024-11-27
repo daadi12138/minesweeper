@@ -41,66 +41,66 @@ namespace Interaction
         private void Update()
         {
             _interactionTimer += Time.deltaTime;
-            HandleInput();
+
+#if UNITY_EDITOR || UNITY_STANDALONE
+            HandleMouseInput(); // PC端鼠标输入
+#elif UNITY_IOS || UNITY_ANDROID
+            HandleTouchInput(); // 移动端触控输入
+#endif
+
             HandleInteractionState();
         }
 
-        private void HandleInput()
+        private void HandleMouseInput()
+        {
+            if (Input.GetMouseButtonDown(0) && IsObjectHitByRay())
+            {
+                _initialPressPosition = Input.mousePosition;
+                HandlePressStart();
+            }
+
+            if (Input.GetMouseButtonUp(0))
+            {
+                _isPressing = false;
+                if (_interactionState == InteractionState.LongPressing)
+                    _interactionState = InteractionState.Idle;
+            }
+        }
+
+        private void HandleTouchInput()
         {
             if (Input.touchCount > 0)
             {
-                // 触摸控制
-                var firstTouch = Input.GetTouch(0);
-                if (firstTouch.phase == TouchPhase.Began)
+                var touch = Input.GetTouch(0);
+
+                if (touch.phase == TouchPhase.Began && IsObjectHitByRay())
                 {
-                    var mousePosition = firstTouch.position;
-                    if (IsObjectHitByRay() && Input.touchCount == 1)
-                    {
-                        _initialPressPosition = mousePosition;
-                        switch (_interactionState)
-                        {
-                            case InteractionState.Idle:
-                                _interactionState = InteractionState.SingleTapPending;
-                                _interactionTimer = 0f;
-                                _isPressing = true;
-                                break;
-                            case InteractionState.DoubleTapPending or InteractionState.SingleTapPending:
-                                _isPressing = true;
-                                break;
-                        }
-                    }
+                    _initialPressPosition = touch.position;
+                    HandlePressStart();
                 }
 
-                if (firstTouch.phase is TouchPhase.Ended or TouchPhase.Canceled)
+                if (touch.phase == TouchPhase.Ended || touch.phase == TouchPhase.Canceled)
                 {
                     _isPressing = false;
-
-                    if (_interactionState == InteractionState.LongPressing) _interactionState = InteractionState.Idle;
+                    if (_interactionState == InteractionState.LongPressing)
+                        _interactionState = InteractionState.Idle;
                 }
             }
-            else
+        }
+
+        private void HandlePressStart()
+        {
+            switch (_interactionState)
             {
-                //鼠标操作
-                if (Input.GetMouseButtonDown(0))
-                    if (IsObjectHitByRay())
-                        switch (_interactionState)
-                        {
-                            case InteractionState.Idle:
-                                _interactionState = InteractionState.SingleTapPending;
-                                _interactionTimer = 0f;
-                                _isPressing = true;
-                                break;
-                            case InteractionState.DoubleTapPending or InteractionState.SingleTapPending:
-                                _isPressing = true;
-                                break;
-                        }
-
-                if (Input.GetMouseButtonUp(0))
-                {
-                    _isPressing = false;
-
-                    if (_interactionState == InteractionState.LongPressing) _interactionState = InteractionState.Idle;
-                }
+                case InteractionState.Idle:
+                    _interactionState = InteractionState.SingleTapPending;
+                    _interactionTimer = 0f;
+                    _isPressing = true;
+                    break;
+                case InteractionState.DoubleTapPending:
+                case InteractionState.SingleTapPending:
+                    _isPressing = true;
+                    break;
             }
         }
 
@@ -110,10 +110,11 @@ namespace Interaction
             {
                 case InteractionState.Idle:
                     break;
+
                 case InteractionState.SingleTapPending:
                     if (_isPressing)
                     {
-                        // 用户在按下时，判断是否达到长按阈值
+                        // 检测长按
                         if (_interactionTimer >= longPressDuration &&
                             Vector2.Distance(_initialPressPosition, Input.mousePosition) <= maxLongPressMoveDistance)
                         {
@@ -123,7 +124,7 @@ namespace Interaction
                     }
                     else
                     {
-                        // 用户松开后，判断是否属于双击或者单击
+                        // 检查是否可能是双击
                         if (_interactionTimer < doubleTapThreshold &&
                             Vector2.Distance(_lastTapPosition, Input.mousePosition) <= maxDoubleTapDistance)
                         {
@@ -131,34 +132,39 @@ namespace Interaction
                         }
                         else
                         {
-                            ExecuteSingleTap();
+                            // 延迟触发单击事件
+                            Invoke(nameof(ExecuteSingleTap), doubleTapThreshold);
                             _interactionState = InteractionState.Idle;
                         }
 
                         _lastTapPosition = Input.mousePosition;
                     }
+
                     break;
+
                 case InteractionState.DoubleTapPending:
                     if (_isPressing)
                     {
-                        // 如果检测到第二次点击且时间在双击阈值内，触发双击事件
+                        // 双击触发条件
                         if (_interactionTimer < doubleTapThreshold &&
                             Vector2.Distance(_lastTapPosition, Input.mousePosition) <= maxDoubleTapDistance)
                         {
+                            CancelInvoke(nameof(ExecuteSingleTap)); // 取消单击事件
                             ExecuteDoubleTap();
                             _interactionState = InteractionState.Idle;
                         }
                     }
                     else
                     {
-                        // 如果等待超时且没有第二次点击，则触发单击并返回 Idle 状态
+                        // 如果双击窗口超时，回退到单击
                         if (_interactionTimer >= doubleTapThreshold)
                         {
-                            ExecuteSingleTap();
                             _interactionState = InteractionState.Idle;
                         }
                     }
+
                     break;
+
                 case InteractionState.LongPressing:
                     break;
             }
@@ -168,40 +174,29 @@ namespace Interaction
         {
             if (!_mainCamera) return false;
 
-            if (Input.GetMouseButtonDown(0))
-            {
-                var ray = _mainCamera.ScreenPointToRay(Input.mousePosition);
-                if (Physics.Raycast(ray, out var hit)) return hit.collider.gameObject == gameObject;
-            }
-
-            if (Input.touchCount > 0)
-            {
-                var touch = Input.GetTouch(0);
-
-                if (touch.phase == TouchPhase.Began)
-                {
-                    var ray = _mainCamera.ScreenPointToRay(touch.position);
-                    if (Physics.Raycast(ray, out var hit)) return hit.collider.gameObject == gameObject;
-                }
-            }
+            var ray = _mainCamera.ScreenPointToRay(Input.mousePosition);
+            if (Physics.Raycast(ray, out var hit))
+                return hit.collider.gameObject == gameObject;
 
             return false;
         }
 
         private void ExecuteSingleTap()
         {
+            Debug.Log("Single Tap Detected");
             EventDispatcher.instance.DispatcherEvent(InteractionEvents.OnSingleTap, gameObject);
         }
 
         private void ExecuteDoubleTap()
         {
+            Debug.Log("Double Tap Detected");
             EventDispatcher.instance.DispatcherEvent(InteractionEvents.OnDoubleTap, gameObject);
         }
 
         private void ExecuteLongPress()
         {
             _isMarked = !_isMarked;
-
+            Debug.Log("Long Press Detected");
             EventDispatcher.instance.DispatcherEvent(InteractionEvents.OnLongPressTriggered, gameObject);
         }
     }
