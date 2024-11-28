@@ -127,7 +127,7 @@ namespace Manager
             if (blockRenderer != null)
             {
                 // 获取颜色（根据层级）
-                var selectedColor = BlockColor.GetColorByLayer(layer);
+                var selectedColor = BlockColorEnum.GetColorByLayer(layer);
                 blockRenderer.material.color = selectedColor;
 
                 // 设置半透明材质

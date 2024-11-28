@@ -1,5 +1,8 @@
+using System;
 using System.Collections.Generic;
+using System.Text.RegularExpressions;
 using DG.Tweening;
+using Enum;
 using Event;
 using Manager;
 using TMPro;
@@ -27,6 +30,8 @@ public class Block : MonoBehaviour
     private readonly HashSet<GameObject> _processedMines = new();
     private Vector3 _initialScale;
     public bool isMarked;
+
+    private readonly string _pattern = @"Block_(\d+)_(\d+)_(\d+)";
 
     public Dictionary<string, int> MineCountsByPlane { get; } = new()
     {
@@ -167,6 +172,19 @@ public class Block : MonoBehaviour
     {
         if (args[0] is GameObject block)
         {
+            if (block == gameObject)
+            {
+                var match = Regex.Match(gameObject.name, _pattern);
+                if (match.Success)
+                {
+                    var x = Convert.ToInt32(match.Groups[1].Value);
+                    var y = Convert.ToInt32(match.Groups[2].Value);
+                    var z = Convert.ToInt32(match.Groups[3].Value);
+
+                    SoundManager.Instance.PlaySoundByGroup(SoundGroupEnum.ClickSounds.ToString(), (x + y + z) % 7);
+                }
+            }
+
             // 判断是否在点击方块的 x, y, z 平面上
             var clickedPosition = block.transform.position;
             if (Mathf.Abs(clickedPosition.x - transform.position.x) < 0.01f ||

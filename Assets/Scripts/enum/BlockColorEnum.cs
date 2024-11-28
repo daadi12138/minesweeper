@@ -2,7 +2,7 @@
 
 namespace Enum
 {
-    public static class BlockColor
+    public static class BlockColorEnum
     {
         public static readonly Color[] Colors =
         {

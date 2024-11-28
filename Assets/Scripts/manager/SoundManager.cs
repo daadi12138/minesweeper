@@ -48,10 +48,8 @@ namespace Manager
             // 遍历所有分组，加载音效
             foreach (var group in soundGroups)
             foreach (var clip in group.audioClips)
-                if (clip != null && !_soundLibrary.ContainsKey(clip.name))
+                if (clip != null && _soundLibrary.TryAdd(clip.name, clip))
                 {
-                    _soundLibrary.Add(clip.name, clip);
-
                     // 创建音源用于播放
                     var source = gameObject.AddComponent<AudioSource>();
                     source.clip = clip;
@@ -77,9 +75,8 @@ namespace Manager
         /// </summary>
         public void PlaySound(string clipName, bool loop = false)
         {
-            if (_soundLibrary.ContainsKey(clipName) && _audioSources.ContainsKey(clipName))
+            if (_soundLibrary.ContainsKey(clipName) && _audioSources.TryGetValue(clipName, out var source))
             {
-                var source = _audioSources[clipName];
                 source.loop = loop;
                 source.Play();
             }
@@ -94,10 +91,55 @@ namespace Manager
         /// </summary>
         public void StopSound(string clipName)
         {
-            if (_audioSources.ContainsKey(clipName))
+            if (_audioSources.TryGetValue(clipName, out var source))
             {
-                var source = _audioSources[clipName];
                 source.Stop();
+            }
+        }
+        
+        /// <summary>
+        ///     播放指定分组音效
+        /// </summary>
+        public void PlaySoundByGroup(string groupName, int clipIndex, bool loop = false)
+        {
+            var soundGroup = soundGroups.Find(group => group.groupName == groupName);
+            if (soundGroup != null && soundGroup.audioClips.Count > clipIndex && soundGroup.audioClips[clipIndex] != null)
+            {
+                var clip = soundGroup.audioClips[clipIndex];
+                
+                if (_soundLibrary.ContainsKey(clip.name) && _audioSources.TryGetValue(clip.name, out var source))
+                {
+                    source.loop = loop;
+                    source.Play();
+                }
+                else
+                {
+                    Debug.LogWarning($"音效 {clip.name} 未找到！");
+                }
+            }
+            else
+            {
+                Debug.LogWarning($"音效组 {groupName} 未找到或音效索引 {clipIndex} 超出范围！");
+            }
+        }
+
+        /// <summary>
+        ///     停止指定分组音效
+        /// </summary>
+        public void StopSoundByGroup(string groupName, int clipIndex)
+        {
+            var soundGroup = soundGroups.Find(group => group.groupName == groupName);
+            if (soundGroup != null && soundGroup.audioClips.Count > clipIndex && soundGroup.audioClips[clipIndex] != null)
+            {
+                var clip = soundGroup.audioClips[clipIndex];
+                if (_audioSources.TryGetValue(clip.name, out var source))
+                {
+                    source.Stop();
+                }
+            }
+            else
+            {
+                Debug.LogWarning($"音效组 {groupName} 未找到或音效索引 {clipIndex} 超出范围！");
             }
         }
 

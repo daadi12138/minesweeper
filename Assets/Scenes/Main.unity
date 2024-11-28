@@ -386,7 +386,16 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 422ed6e177784d0392cc3041ba93eeee, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  soundGroups: []
+  soundGroups:
+  - groupName: ClickSounds
+    audioClips:
+    - {fileID: 8300000, guid: 54a66b9179b287848a5de871a1c048d6, type: 3}
+    - {fileID: 8300000, guid: a5d008129c9a66846938c4d9b47df237, type: 3}
+    - {fileID: 8300000, guid: 789ab78e50e9e6243af45e714b922193, type: 3}
+    - {fileID: 8300000, guid: 8d624add97b779c4facec74f523bc02e, type: 3}
+    - {fileID: 8300000, guid: 83474c18c3d86104f8ee1b22534557b6, type: 3}
+    - {fileID: 8300000, guid: 30366b9c98b608b4ab3c516f3c33d01b, type: 3}
+    - {fileID: 8300000, guid: 87a93798fe3dbb643b84946cb3c47e9d, type: 3}
   backgroundMusicSource: {fileID: 0}
   defaultBackgroundMusic: {fileID: 8300000, guid: 186fd39677e901e409aa9a72903848ed,
     type: 3}
