@@ -43,7 +43,7 @@ namespace Manager
         private void Start()
         {
             
-            // EventDispatcher.instance.Regist(InteractionEvents.OnSingleTap, BlockReset);
+            EventDispatcher.instance.Regist(InteractionEvents.OnDoubleTap, OnBlockClicked);
         }
 
         private void Update()
@@ -54,7 +54,7 @@ namespace Manager
 
         private void OnDestroy()
         {
-            // EventDispatcher.instance.UnRegist(InteractionEvents.OnSingleTap, BlockReset);
+            EventDispatcher.instance.UnRegist(InteractionEvents.OnDoubleTap, OnBlockClicked);
         }
 
         public void GenerateNewGrid(int width, int height, int depth)
@@ -181,7 +181,7 @@ namespace Manager
             _selectedBlock = null;
         }
 
-        private void BlockReset(params object[] args)
+        private void OnBlockClicked(params object[] args)
         {
             if (_isGameOver) return;
 

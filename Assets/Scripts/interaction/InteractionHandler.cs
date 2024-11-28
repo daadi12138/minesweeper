@@ -27,7 +27,6 @@ namespace Interaction
         private bool _isPressing;
         private bool _isDoubleTap; // 标记是否为双击
         private Camera _mainCamera;
-        private bool _isMarked;
 
         private void Start()
         {
@@ -178,20 +177,16 @@ namespace Interaction
 
         private void ExecuteSingleTap()
         {
-            Debug.Log("Single Tap Detected");
             EventDispatcher.instance.DispatcherEvent(InteractionEvents.OnSingleTap, gameObject);
         }
 
         private void ExecuteDoubleTap()
         {
-            Debug.Log("Double Tap Detected");
             EventDispatcher.instance.DispatcherEvent(InteractionEvents.OnDoubleTap, gameObject);
         }
 
         private void ExecuteLongPress()
         {
-            _isMarked = !_isMarked;
-            Debug.Log("Long Press Detected");
             EventDispatcher.instance.DispatcherEvent(InteractionEvents.OnLongPressTriggered, gameObject);
         }
     }
