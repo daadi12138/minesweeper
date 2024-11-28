@@ -234,6 +234,7 @@ public class Block : MonoBehaviour
         if (args[0] is GameObject block)
             if (block == gameObject)
             {
+                SoundManager.Instance.PlaySound("lock");
                 isMarked = !isMarked;
                 SetMark(gameObject);
             }

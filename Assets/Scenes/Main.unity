@@ -396,6 +396,9 @@ MonoBehaviour:
     - {fileID: 8300000, guid: 83474c18c3d86104f8ee1b22534557b6, type: 3}
     - {fileID: 8300000, guid: 30366b9c98b608b4ab3c516f3c33d01b, type: 3}
     - {fileID: 8300000, guid: 87a93798fe3dbb643b84946cb3c47e9d, type: 3}
+  - groupName: LockSounds
+    audioClips:
+    - {fileID: 8300000, guid: 9be3aeb9c9d47c84da0e08697811c2a2, type: 3}
   backgroundMusicSource: {fileID: 0}
   defaultBackgroundMusic: {fileID: 8300000, guid: 186fd39677e901e409aa9a72903848ed,
     type: 3}
