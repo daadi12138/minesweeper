@@ -5,7 +5,8 @@ namespace Interaction
 {
     public class InteractionHandler : MonoBehaviour
     {
-        [Header("交互时间设置")] public float longPressDuration = 1.0f;
+        [Header("交互时间设置")] 
+        public float longPressDuration = 1.0f;
         public float doubleTapThreshold = 0.3f;
         public float maxDoubleTapDistance = 50.0f;
         public float maxLongPressMoveDistance = 10.0f;
@@ -22,20 +23,17 @@ namespace Interaction
         }
 
         private InteractionState _interactionState = InteractionState.Idle;
-
         private float _interactionTimer;
         private bool _isPressing;
-
+        private bool _isDoubleTap; // 标记是否为双击
         private Camera _mainCamera;
-
         private bool _isMarked;
 
         private void Start()
         {
             _mainCamera = Camera.main;
             if (_mainCamera == null)
-                Debug.LogError(
-                    "The main camera was not found. Please ensure that there is a camera with the 'MainCamera' tag in the scene.");
+                Debug.LogError("Main Camera not found. Ensure a camera is tagged as 'MainCamera'.");
         }
 
         private void Update()
@@ -43,9 +41,9 @@ namespace Interaction
             _interactionTimer += Time.deltaTime;
 
 #if UNITY_EDITOR || UNITY_STANDALONE
-            HandleMouseInput(); // PC端鼠标输入
+            HandleMouseInput();
 #elif UNITY_IOS || UNITY_ANDROID
-            HandleTouchInput(); // 移动端触控输入
+            HandleTouchInput();
 #endif
 
             HandleInteractionState();
@@ -96,6 +94,7 @@ namespace Interaction
                     _interactionState = InteractionState.SingleTapPending;
                     _interactionTimer = 0f;
                     _isPressing = true;
+                    _isDoubleTap = false; // 重置双击标志
                     break;
                 case InteractionState.DoubleTapPending:
                 case InteractionState.SingleTapPending:
@@ -124,45 +123,41 @@ namespace Interaction
                     }
                     else
                     {
-                        // 检查是否可能是双击
-                        if (_interactionTimer < doubleTapThreshold &&
+                        // 松开后判断是否为双击
+                        if (!_isDoubleTap && 
+                            _interactionTimer < doubleTapThreshold && 
                             Vector2.Distance(_lastTapPosition, Input.mousePosition) <= maxDoubleTapDistance)
                         {
                             _interactionState = InteractionState.DoubleTapPending;
+                            _isDoubleTap = true;
                         }
-                        else
+                        else if (_interactionTimer >= doubleTapThreshold)
                         {
-                            // 延迟触发单击事件
-                            Invoke(nameof(ExecuteSingleTap), doubleTapThreshold);
+                            // 单击事件触发
+                            ExecuteSingleTap();
                             _interactionState = InteractionState.Idle;
                         }
 
                         _lastTapPosition = Input.mousePosition;
                     }
-
                     break;
 
                 case InteractionState.DoubleTapPending:
                     if (_isPressing)
                     {
-                        // 双击触发条件
                         if (_interactionTimer < doubleTapThreshold &&
                             Vector2.Distance(_lastTapPosition, Input.mousePosition) <= maxDoubleTapDistance)
                         {
-                            CancelInvoke(nameof(ExecuteSingleTap)); // 取消单击事件
                             ExecuteDoubleTap();
                             _interactionState = InteractionState.Idle;
                         }
                     }
-                    else
+                    else if (_interactionTimer >= doubleTapThreshold)
                     {
-                        // 如果双击窗口超时，回退到单击
-                        if (_interactionTimer >= doubleTapThreshold)
-                        {
-                            _interactionState = InteractionState.Idle;
-                        }
+                        // 双击窗口超时，回退到单击事件
+                        ExecuteSingleTap();
+                        _interactionState = InteractionState.Idle;
                     }
-
                     break;
 
                 case InteractionState.LongPressing:
