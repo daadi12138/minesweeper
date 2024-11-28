@@ -59,9 +59,9 @@ namespace Manager
                 HandleMouseInput();
                 HandleKeyboardInput();
             }
-
+            
             HandleZoom();
-
+            
             // 检测重置摄像机
             if (Input.GetKeyDown(KeyCode.R)) ResetCameraPosition();
         }

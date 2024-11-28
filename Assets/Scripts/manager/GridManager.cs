@@ -28,6 +28,8 @@ namespace Manager
         public int gridDepth = 5;
         public Material highlightMaterial;
 
+        public GameObject plane;
+
         private float _blockSpacing = 2f;
         private readonly List<GameObject> _blocks = new();
         private readonly HashSet<GameObject> _clearBlocks = new();
@@ -111,6 +113,10 @@ namespace Manager
 
                 block.AddComponent<BoxCollider>();
             }
+
+            plane.transform.DOMove(new Vector3(0, -5f, 0) * gridHeight, 1f).SetAutoKill(true).SetEase(Ease.InOutBounce);
+            plane.transform.DOScale(new Vector3(0.04f * gridWidth, 0.04f * gridHeight, 0.04f * gridDepth), 1f)
+                .SetAutoKill(true).SetEase(Ease.InOutBounce);
         }
 
         private void OnBlockAnimationComplete(int totalBlocks)

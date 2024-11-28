@@ -1,5 +1,7 @@
 <engine:UXML xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:engine="UnityEngine.UIElements" xmlns:editor="UnityEditor.UIElements" noNamespaceSchemaLocation="../../UIElementsSchema/UIElements.xsd" editor-extension-mode="False">
     <engine:VisualElement name="Container" style="flex-grow: 1; word-spacing: 0; background-image: none; border-top-width: 0; border-right-width: 0; border-bottom-width: 0; border-left-width: 0;">
-        <engine:VisualElement name="Panel" style="flex-grow: 1; top: auto; flex-direction: column; justify-content: space-between; -unity-font-definition: url(&quot;project://database/Assets/Packages/TextMesh%20Pro/Examples%20&amp;%20Extras/Fonts/Oswald-Bold.ttf?fileID=12800000&amp;guid=c9f6d0e7bc8541498c9a4799ba184ede&amp;type=3#Oswald-Bold&quot;); margin-bottom: 5px;" />
+        <engine:VisualElement name="Panel" style="flex-grow: 1; top: auto; flex-direction: column-reverse; justify-content: space-between; -unity-font-definition: url(&quot;project://database/Assets/Packages/TextMesh%20Pro/Examples%20&amp;%20Extras/Fonts/Oswald-Bold.ttf?fileID=12800000&amp;guid=c9f6d0e7bc8541498c9a4799ba184ede&amp;type=3#Oswald-Bold&quot;); margin-bottom: 5px; background-color: rgba(255, 255, 255, 0);">
+            <engine:VisualElement name="Footer" style="flex-grow: 1; height: 7%; background-color: rgb(81, 255, 0); max-height: 7%; min-height: 7%; background-image: url(&quot;project://database/Assets/Images/BackgroundRenderTexture.renderTexture?fileID=8400000&amp;guid=c1920dfd365834db28b0b90c043e2489&amp;type=2#BackgroundRenderTexture&quot;);" />
+        </engine:VisualElement>
     </engine:VisualElement>
 </engine:UXML>
