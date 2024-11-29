@@ -111,7 +111,7 @@ namespace Manager
                 block.transform.parent = transform;
                 _blocks.Add(block);
 
-                block.AddComponent<BoxCollider>();
+                block.AddComponent<MeshCollider>();
             }
 
             plane.transform.DOMove(new Vector3(0, -5f, 0) * gridHeight, 1f).SetAutoKill(true).SetEase(Ease.InOutBounce);
@@ -258,7 +258,7 @@ namespace Manager
                 if (!isMarked)
                 {
                     block.transform.DOScale(new Vector3(50f, 50f, 50f), 0.1f);
-                    block.GetComponent<BoxCollider>().enabled = false;
+                    block.GetComponent<MeshCollider>().enabled = false;
                 }
 
                 yield return new WaitForSeconds(0.05f);

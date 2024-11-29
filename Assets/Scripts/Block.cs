@@ -222,7 +222,7 @@ public class Block : MonoBehaviour
         blockRenderer.material.DisableKeyword(AlphapremultiplyOn);
         blockRenderer.material.renderQueue = 3000;
 
-        if (!isMarked) GetComponent<BoxCollider>().enabled = !isHide;
+        if (!isMarked) GetComponent<MeshCollider>().enabled = !isHide;
     }
 
     private void HandleLongPress(params object[] args)
