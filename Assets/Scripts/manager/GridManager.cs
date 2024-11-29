@@ -45,7 +45,7 @@ namespace Manager
         private void Start()
         {
             
-            EventDispatcher.instance.Regist(InteractionEvents.OnDoubleTap, OnBlockClicked);
+            EventDispatcher.instance.Regist(InteractionEvents.OnSingleTap, OnBlockClicked);
         }
 
         private void Update()
@@ -56,7 +56,7 @@ namespace Manager
 
         private void OnDestroy()
         {
-            EventDispatcher.instance.UnRegist(InteractionEvents.OnDoubleTap, OnBlockClicked);
+            EventDispatcher.instance.UnRegist(InteractionEvents.OnSingleTap, OnBlockClicked);
         }
 
         public void GenerateNewGrid(int width, int height, int depth)
@@ -127,7 +127,7 @@ namespace Manager
             if (_completedAnimations >= totalBlocks) objectPool.CacheNeighbors(_blocks); // 计算相邻方块
         }
 
-        public void SetBlockColor(GameObject block, int layer)
+        private void SetBlockColor(GameObject block, int layer)
         {
             var blockRenderer = block.GetComponent<MeshRenderer>();
             if (blockRenderer != null)
@@ -210,16 +210,16 @@ namespace Manager
         // 应用边缘特效
         private void ApplyHighlightEffect(GameObject block)
         {
-            var renderer = block.GetComponent<MeshRenderer>();
-            if (renderer != null)
+            var meshRenderer = block.GetComponent<MeshRenderer>();
+            if (meshRenderer != null)
             {
-                _originalMaterial = renderer.material;
-                renderer.material = highlightMaterial;
+                _originalMaterial = meshRenderer.material;
+                meshRenderer.material = highlightMaterial;
 
-                renderer.material.SetFloat(OutlineWidth, 0.0000001f);
+                meshRenderer.material.SetFloat(OutlineWidth, 0.0000001f);
                 var materialColor = _originalMaterial.color;
                 materialColor.a = 1.0f;
-                renderer.material.SetColor(OutlineColor, materialColor);
+                meshRenderer.material.SetColor(OutlineColor, materialColor);
             }
         }
 
@@ -228,8 +228,8 @@ namespace Manager
         {
             if (_selectedBlock != null)
             {
-                var renderer = _selectedBlock.GetComponent<MeshRenderer>();
-                if (renderer != null && _originalMaterial != null) renderer.material = _originalMaterial;
+                var meshRenderer = _selectedBlock.GetComponent<MeshRenderer>();
+                if (meshRenderer != null && _originalMaterial != null) meshRenderer.material = _originalMaterial;
             }
         }
 
