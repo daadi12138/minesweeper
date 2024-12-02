@@ -170,8 +170,14 @@ namespace Interaction
 
             var ray = _mainCamera.ScreenPointToRay(Input.mousePosition);
             if (Physics.Raycast(ray, out var hit))
-                return hit.collider.gameObject == gameObject;
+            {
+                if (hit.collider.gameObject.CompareTag("Mine") || hit.collider.gameObject.CompareTag("Block"))
+                {
+                    return hit.collider.gameObject == gameObject;
+                }
+            }
 
+            ExecuteEmptySingleTap();
             return false;
         }
 
@@ -188,6 +194,11 @@ namespace Interaction
         private void ExecuteLongPress()
         {
             EventDispatcher.instance.DispatcherEvent(InteractionEvents.OnLongPressTriggered, gameObject);
+        }
+        
+        private void ExecuteEmptySingleTap()
+        {
+            EventDispatcher.instance.DispatcherEvent(InteractionEvents.OnEmptySingleTap);
         }
     }
 }

@@ -44,8 +44,8 @@ namespace Manager
 
         private void Start()
         {
-            
             EventDispatcher.instance.Regist(InteractionEvents.OnSingleTap, OnBlockClicked);
+            EventDispatcher.instance.Regist(InteractionEvents.OnEmptySingleTap, OnClearBlockSelected);
         }
 
         private void Update()
@@ -57,6 +57,7 @@ namespace Manager
         private void OnDestroy()
         {
             EventDispatcher.instance.UnRegist(InteractionEvents.OnSingleTap, OnBlockClicked);
+            EventDispatcher.instance.UnRegist(InteractionEvents.OnEmptySingleTap, OnClearBlockSelected);
         }
 
         public void GenerateNewGrid(int width, int height, int depth)
@@ -111,12 +112,13 @@ namespace Manager
                 block.transform.parent = transform;
                 _blocks.Add(block);
 
+                block.tag = "Block";
                 block.AddComponent<MeshCollider>();
             }
 
-            plane.transform.DOMove(new Vector3(0, -5f, 0) * gridHeight, 1f).SetAutoKill(true).SetEase(Ease.InOutBounce);
+            plane.transform.DOMove(new Vector3(0, -5f, 0) * gridHeight, 1f).SetAutoKill(true).SetEase(Ease.Linear);
             plane.transform.DOScale(new Vector3(0.04f * gridWidth, 0.04f * gridHeight, 0.04f * gridDepth), 1f)
-                .SetAutoKill(true).SetEase(Ease.InOutBounce);
+                .SetAutoKill(true).SetEase(Ease.Linear);
         }
 
         private void OnBlockAnimationComplete(int totalBlocks)
@@ -182,6 +184,13 @@ namespace Manager
                 RevealBlock(block);
             }
 
+            // 清除当前选择
+            ClearHighlightEffect();
+            _selectedBlock = null;
+        }
+
+        private void OnClearBlockSelected(params object[] args)
+        {
             // 清除当前选择
             ClearHighlightEffect();
             _selectedBlock = null;
