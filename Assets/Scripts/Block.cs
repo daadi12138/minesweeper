@@ -44,12 +44,14 @@ public class Block : MonoBehaviour
     {
         EventDispatcher.instance.Regist(InteractionEvents.OnSingleTap, OnBlockSelected);
         EventDispatcher.instance.Regist(InteractionEvents.OnLongPressTriggered, HandleLongPress);
+        EventDispatcher.instance.Regist(InteractionEvents.OnEmptySingleTap, OnClearBlockSelected);
     }
 
     private void OnDestroy()
     {
         EventDispatcher.instance.UnRegist(InteractionEvents.OnSingleTap, OnBlockSelected);
         EventDispatcher.instance.UnRegist(InteractionEvents.OnLongPressTriggered, HandleLongPress);
+        EventDispatcher.instance.UnRegist(InteractionEvents.OnEmptySingleTap, OnClearBlockSelected);
     }
 
     private void Awake()
@@ -192,7 +194,7 @@ public class Block : MonoBehaviour
                 Mathf.Abs(clickedPosition.z - transform.position.z) < 0.01f)
                 SetTransparency(0.8f, false);
             else
-                SetTransparency(0.1f, true);
+                SetTransparency(0.3f, true);
         }
         else
         {
@@ -200,7 +202,7 @@ public class Block : MonoBehaviour
         }
     }
 
-    public void Reset()
+    private void OnClearBlockSelected(params object[] args)
     {
         SetTransparency(0.8f, false);
     }

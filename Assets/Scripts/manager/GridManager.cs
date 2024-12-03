@@ -348,7 +348,7 @@ namespace Manager
         private void OnBlockExplosiveAnimationComplete(int totalBlocks)
         {
             _completedExplosiveAnimations++;
-            if (_completedExplosiveAnimations >= totalBlocks) ShowGameOverUI();
+            if (_completedExplosiveAnimations == totalBlocks) ShowGameOverUI();
         }
 
         private void ClearGrid()
