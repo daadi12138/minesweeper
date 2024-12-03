@@ -370,7 +370,7 @@ namespace Manager
                 gridDepth += 1;
                 _isGameOver = !_isGameOver;
             }
-
+            EventDispatcher.instance.DispatcherEvent(GameEvents.OnGameCompleted);
             GenerateNewGrid(gridWidth, gridHeight, gridDepth);
         }
     }

@@ -1,3 +1,4 @@
+using Event;
 using UnityEngine;
 
 namespace Manager
@@ -46,6 +47,9 @@ namespace Manager
 
             // 计算目标物体的最大距离
             CalculateMaxDistance();
+            
+            
+            EventDispatcher.instance.Regist(GameEvents.OnGameCompleted, OnResetCameraPosition);
         }
 
         private void Update()
@@ -64,6 +68,11 @@ namespace Manager
             
             // 检测重置摄像机
             if (Input.GetKeyDown(KeyCode.R)) ResetCameraPosition();
+        }
+
+        private void OnDestroy()
+        {
+            EventDispatcher.instance.UnRegist(GameEvents.OnGameCompleted, OnResetCameraPosition);
         }
 
         private void LateUpdate()
@@ -175,6 +184,14 @@ namespace Manager
             _x = _initialRotation.eulerAngles.y;
             _y = _initialRotation.eulerAngles.x;
             _targetDistance = distance;
+        }
+        
+        private void OnResetCameraPosition(params object[] objects)
+        {
+            ResetCameraPosition();
+            
+            // 计算目标物体的最大距离
+            CalculateMaxDistance();
         }
     }
 }

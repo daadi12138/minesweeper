@@ -20,7 +20,6 @@ namespace Manager
             // 使用PingPong实现渐变值在0到1之间变化
             _lerpValue += Time.deltaTime * transitionSpeed;
             RenderSettings.skybox = skyboxes[_currentSkyboxIndex];
-            DynamicGI.UpdateEnvironment();
             
             // 检查lerpValue是否达到1，表示一次渐变完成
             if (_lerpValue >= 1f)
