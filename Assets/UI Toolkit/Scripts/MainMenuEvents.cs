@@ -1,4 +1,5 @@
 using fsm;
+using Manager;
 using UnityEditor;
 using UnityEngine;
 using UnityEngine.UIElements;
@@ -24,14 +25,12 @@ public class MainMenuEvents : MonoBehaviour
 
     private void OnStartButtonClicked(ClickEvent evt)
     {
-        Debug.Log("Start button clicked");
         _gridManager.GenerateNewGrid(4, 1, 4);
         GameStateManager.Instance.StartGame();
     }
 
     private void OnQuitButtonClicked(ClickEvent evt)
     {
-        Debug.Log("Quit button clicked");
 #if UNITY_EDITOR
         EditorApplication.isPlaying = false;
 #else
