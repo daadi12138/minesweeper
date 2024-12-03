@@ -2,6 +2,7 @@ Shader "Custom/Outline/Stencil"
 {
     Properties
     {
+        _Color ("Main Color", Color) = (1,1,1,1) // 添加主颜色属性
         _OutlineColor ("Outline Color", Color) = (1,1,1,1) // 描边颜色
         _OutlineWidth ("Outline Width", Float) = 0.02 // 描边宽度
         _OutlineBrightness ("Outline Brightness", Float) = 1.0 // 描边亮度
@@ -39,6 +40,7 @@ Shader "Custom/Outline/Stencil"
             float _OutlineWidth;
             float4 _OutlineColor;
             float _OutlineBrightness;
+            float4 _Color; // 添加颜色变量
 
             v2f vert (appdata v)
             {
@@ -52,8 +54,8 @@ Shader "Custom/Outline/Stencil"
 
             fixed4 frag (v2f i) : SV_Target
             {
-                // 通过亮度属性调整描边颜色
-                fixed4 color = _OutlineColor * _OutlineBrightness;
+                // 通过颜色和亮度属性调整最终颜色
+                fixed4 color = _OutlineColor * _OutlineBrightness * _Color;
                 return color;
             }
             ENDCG

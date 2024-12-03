@@ -1,5 +1,4 @@
 ﻿using UnityEngine;
-using UnityEngine.UIElements;
 
 namespace fsm
 {
@@ -9,7 +8,7 @@ namespace fsm
 
         [SerializeField] private GameObject startPage;
         [SerializeField] private GameObject playingPage;
-        [SerializeField] private GameObject pausedPage;
+        // [SerializeField] private GameObject pausedPage;
         
         private GameState _currentState;
         private GameObject _currentPage;
@@ -44,9 +43,9 @@ namespace fsm
                 case GameState.Playing:
                     ShowPage(playingPage);
                     break;
-                case GameState.Paused:
-                    ShowPage(pausedPage);
-                    break;
+                // case GameState.Paused:
+                //     ShowPage(pausedPage);
+                //     break;
             }
         }
 
