@@ -344,9 +344,9 @@ namespace Manager
             //TODO 显示游戏结束界面
             if (gridWidth <= 5 && !_isGameOver)
             {
-                gridWidth += 1;
-                gridHeight += 1;
-                gridDepth += 1;
+                gridWidth++;
+                gridHeight++;
+                gridDepth++;
                 _isGameOver = !_isGameOver;
             }
 

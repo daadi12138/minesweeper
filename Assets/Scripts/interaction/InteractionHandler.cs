@@ -39,7 +39,7 @@ namespace Interaction
         {
             _interactionTimer += Time.deltaTime;
 
-#if UNITY_EDITOR || UNITY_STANDALONE
+#if UNITY_EDITOR || UNITY_STANDALONE || UNITY_WEBGL
             HandleMouseInput();
 #elif UNITY_IOS || UNITY_ANDROID
             HandleTouchInput();
