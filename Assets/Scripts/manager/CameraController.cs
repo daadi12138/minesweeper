@@ -191,7 +191,7 @@ namespace Manager
             ResetCameraPosition();
             
             // 计算目标物体的最大距离
-            CalculateMaxDistance();
+            // CalculateMaxDistance();
         }
     }
 }

@@ -34,7 +34,6 @@ namespace Manager
         private readonly List<GameObject> _blocks = new();
         private readonly HashSet<GameObject> _clearBlocks = new();
         private int _completedAnimations;
-        private int _completedExplosiveAnimations;
         private int _mineCounter;
         private int _totalBlocks;
         private GameObject _selectedBlock;
@@ -307,55 +306,35 @@ namespace Manager
         // 触发爆炸动画
         private void TriggerExplosiveAnimation(bool isGameOver)
         {
+            StartCoroutine(PlayExplosiveAnimation(isGameOver));
+        }
+
+        private IEnumerator PlayExplosiveAnimation(bool isGameOver)
+        {
+            foreach (var block in _blocks.ToList())
+            {
+                yield return PlayAnimation(block, isGameOver);
+            }
+            
+            ShowGameOverUI();
+        }
+
+        private static object PlayAnimation(GameObject block, bool isGameOver)
+        {
             if (isGameOver)
-                StartCoroutine(PlayExplosiveAnimation());
+            {
+                return block.transform.DOScale(Vector3.zero, 0.5f).SetEase(Ease.InOutBounce);
+            }
             else
-                StartCoroutine(PlayWinExplosiveAnimation());
-        }
-
-        private IEnumerator PlayExplosiveAnimation()
-        {
-            foreach (var block in _blocks.ToList())
             {
-                var randomDirection = new Vector3(
-                    Random.Range(-1f, 1f),
-                    Random.Range(-1f, 1f),
-                    Random.Range(-1f, 1f)
-                ).normalized;
-
-                var flyDirection = randomDirection * Random.Range(50f, 50f);
-                yield return block.transform.DOMove(flyDirection, 0.5f)
-                    .SetEase(Ease.Linear)
-                    .AsyncWaitForCompletion();
-
-                OnBlockExplosiveAnimationComplete(_totalBlocks);
+                return block.transform.DOScale(Vector3.zero, 0.5f).SetEase(Ease.InOutBounce);
             }
-        }
-
-        private IEnumerator PlayWinExplosiveAnimation()
-        {
-            foreach (var block in _blocks.ToList())
-            {
-                yield return block.transform.DOMove(Vector3.zero, 1f)
-                    .SetAutoKill(true)
-                    .SetEase(Ease.InOutBounce)
-                    .AsyncWaitForCompletion();
-                ;
-                OnBlockExplosiveAnimationComplete(_totalBlocks);
-            }
-        }
-
-        private void OnBlockExplosiveAnimationComplete(int totalBlocks)
-        {
-            _completedExplosiveAnimations++;
-            if (_completedExplosiveAnimations == totalBlocks) ShowGameOverUI();
         }
 
         private void ClearGrid()
         {
             foreach (var block in _blocks) objectPool.ReturnObject(block);
             _completedAnimations = 0;
-            _completedExplosiveAnimations = 0;
             _clearBlocks.Clear();
             _blocks.Clear();
         }
@@ -370,8 +349,11 @@ namespace Manager
                 gridDepth += 1;
                 _isGameOver = !_isGameOver;
             }
-            EventDispatcher.instance.DispatcherEvent(GameEvents.OnGameCompleted);
+
             GenerateNewGrid(gridWidth, gridHeight, gridDepth);
+            
+            // 触发游戏完成事件
+            EventDispatcher.instance.DispatcherEvent(GameEvents.OnGameCompleted);
         }
     }
 }
