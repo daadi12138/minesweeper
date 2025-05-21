@@ -152,8 +152,7 @@ namespace Manager
             distance = Mathf.Lerp(distance, _targetDistance, Time.deltaTime * zoomSensitivity);
 
             // 添加碰撞检测，确保相机不会穿越物体
-            RaycastHit hit;
-            if (Physics.Raycast(transform.position, -transform.forward, out hit, _targetDistance))
+            if (Physics.Raycast(transform.position, -transform.forward, out var hit, _targetDistance))
             {
                 _targetDistance = hit.distance; // 根据碰撞调整距离
             }
@@ -162,7 +161,7 @@ namespace Manager
         private void CalculateMaxDistance()
         {
             var targetRenderer = target.GetComponent<Renderer>();
-            if (targetRenderer != null)
+            if (targetRenderer)
             {
                 var objectSize = targetRenderer.bounds.extents.magnitude;
                 maxDistance = Mathf.Max(maxDistance, objectSize * 2.5f);

@@ -31,7 +31,7 @@ namespace Interaction
         private void Start()
         {
             _mainCamera = Camera.main;
-            if (_mainCamera == null)
+            if (!_mainCamera)
                 Debug.LogError("Main Camera not found. Ensure a camera is tagged as 'MainCamera'.");
         }
 

@@ -141,7 +141,7 @@ namespace Manager
         private void SetBlockColor(GameObject block, int layer)
         {
             var blockRenderer = block.GetComponent<MeshRenderer>();
-            if (blockRenderer != null)
+            if (blockRenderer)
             {
                 // 获取颜色（根据层级）
                 var selectedColor = BlockColorEnum.GetColorByLayer(layer);
@@ -229,7 +229,7 @@ namespace Manager
         private void ApplyHighlightEffect(GameObject block)
         {
             var meshRenderer = block.GetComponent<MeshRenderer>();
-            if (meshRenderer != null)
+            if (meshRenderer)
             {
                 _originalMaterial = meshRenderer.material;
                 meshRenderer.material = highlightMaterial;
@@ -244,10 +244,10 @@ namespace Manager
         // 清除边缘特效
         private void ClearHighlightEffect()
         {
-            if (_selectedBlock != null)
+            if (_selectedBlock)
             {
                 var meshRenderer = _selectedBlock.GetComponent<MeshRenderer>();
-                if (meshRenderer != null && _originalMaterial != null) meshRenderer.material = _originalMaterial;
+                if (meshRenderer && _originalMaterial) meshRenderer.material = _originalMaterial;
             }
         }
 
@@ -282,7 +282,7 @@ namespace Manager
                 yield return new WaitForSeconds(0.05f);
 
                 var blockComponent = block.GetComponent<Block>();
-                if (blockComponent != null)
+                if (blockComponent)
                 {
                     var minesCounts = blockComponent.MineCountsByPlane;
                     if (minesCounts["X"] == 0 && minesCounts["Y"] == 0 && minesCounts["Z"] == 0 &&
@@ -291,7 +291,7 @@ namespace Manager
 
                 foreach (var neighbor in neighbors)
                 {
-                    if (neighbor == null || !neighbor.activeSelf || neighbor.CompareTag("Mine")) continue;
+                    if (!neighbor || !neighbor.activeSelf || neighbor.CompareTag("Mine")) continue;
 
                     var neighborPosition = neighbor.transform.position;
                     if (Mathf.Abs(neighborPosition.z - blockPosition.z) < 0.01f &&

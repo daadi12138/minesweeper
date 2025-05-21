@@ -28,7 +28,7 @@ namespace Manager
 
         private void Awake()
         {
-            if (Instance == null)
+            if (!Instance)
             {
                 Instance = this;
                 DontDestroyOnLoad(gameObject);
@@ -48,7 +48,7 @@ namespace Manager
             // 遍历所有分组，加载音效
             foreach (var group in soundGroups)
             foreach (var clip in group.audioClips)
-                if (clip != null && _soundLibrary.TryAdd(clip.name, clip))
+                if (clip && _soundLibrary.TryAdd(clip.name, clip))
                 {
                     // 创建音源用于播放
                     var source = gameObject.AddComponent<AudioSource>();
@@ -59,7 +59,7 @@ namespace Manager
                 }
 
             // 初始化背景音乐音源
-            if (backgroundMusicSource == null)
+            if (!backgroundMusicSource)
             {
                 backgroundMusicSource = gameObject.GetComponent<AudioSource>();
                 backgroundMusicSource.loop = true;
@@ -67,7 +67,7 @@ namespace Manager
             }
 
             // 播放默认背景音乐
-            if (defaultBackgroundMusic != null) PlayBackgroundMusic(defaultBackgroundMusic);
+            if (defaultBackgroundMusic) PlayBackgroundMusic(defaultBackgroundMusic);
         }
 
         /// <summary>
@@ -103,7 +103,7 @@ namespace Manager
         public void PlaySoundByGroup(string groupName, int clipIndex, bool loop = false)
         {
             var soundGroup = soundGroups.Find(group => group.groupName == groupName);
-            if (soundGroup != null && soundGroup.audioClips.Count > clipIndex && soundGroup.audioClips[clipIndex] != null)
+            if (soundGroup != null && soundGroup.audioClips.Count > clipIndex && soundGroup.audioClips[clipIndex])
             {
                 var clip = soundGroup.audioClips[clipIndex];
                 
@@ -148,7 +148,7 @@ namespace Manager
         /// </summary>
         public void PlayBackgroundMusic(AudioClip musicClip, bool loop = true)
         {
-            if (musicClip != null)
+            if (musicClip)
             {
                 backgroundMusicSource.clip = musicClip;
                 backgroundMusicSource.loop = loop;
@@ -183,7 +183,7 @@ namespace Manager
         public void SetMusicVolume(float volume)
         {
             musicVolume = Mathf.Clamp01(volume);
-            if (backgroundMusicSource != null) backgroundMusicSource.volume = musicVolume;
+            if (backgroundMusicSource) backgroundMusicSource.volume = musicVolume;
         }
     }
 }

@@ -42,7 +42,7 @@ public class ObjectPool : MonoBehaviour
     public void ReturnObject(GameObject obj)
     {
         Block block = obj.GetComponent<Block>();
-        if (block != null)
+        if (block)
         {
             block.ResetState();
         }
@@ -66,7 +66,7 @@ public class ObjectPool : MonoBehaviour
     // 获取指定方块的相邻方块
     public List<GameObject> GetNeighbors(GameObject block)
     {
-        return _neighborsCache.ContainsKey(block) ? _neighborsCache[block] : new List<GameObject>();
+        return _neighborsCache.TryGetValue(block, out var value) ? value : new List<GameObject>();
     }
 
     // 计算方块的相邻方块，仅获取在三个平面（X-Y、X-Z、Y-Z）上的邻居

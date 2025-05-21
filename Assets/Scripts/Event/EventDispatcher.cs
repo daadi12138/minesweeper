@@ -35,8 +35,7 @@ namespace Event
                 _listeners.Add(eventName, new Dictionary<int, GameplayEventHandler>());
             var handlerDic = _listeners[eventName];
             var handlerHash = gameplayEventHandler.GetHashCode();
-            if (handlerDic.ContainsKey(handlerHash))
-                handlerDic.Remove(handlerHash);
+            handlerDic.Remove(handlerHash);
             _listeners[eventName].Add(gameplayEventHandler.GetHashCode(), gameplayEventHandler);
         }
 
@@ -62,9 +61,8 @@ namespace Event
         /// </summary>
         public void DispatcherEvent(string eventName, params object[] objects)
         {
-            if (_listeners.ContainsKey(eventName))
+            if (_listeners.TryGetValue(eventName, out var handlerDic))
             {
-                var handlerDic = _listeners[eventName];
                 if (handlerDic != null && 0 < handlerDic.Count)
                 {
                     var dic = new Dictionary<int, GameplayEventHandler>(handlerDic);
@@ -87,7 +85,7 @@ namespace Event
         /// <param name="eventName">事件名</param>
         public void ClearEvents(string eventName)
         {
-            if (_listeners.ContainsKey(eventName)) _listeners.Remove(eventName);
+            _listeners.Remove(eventName);
         }
     }
 }
