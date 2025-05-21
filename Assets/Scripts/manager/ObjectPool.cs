@@ -7,8 +7,8 @@ public class ObjectPool : MonoBehaviour
     public int poolSize = 100; // 对象池大小
     public float blockSpacing = 1.1f; // 方块间隔
 
-    private Queue<GameObject> _pool = new Queue<GameObject>();
-    private Dictionary<GameObject, List<GameObject>> _neighborsCache = new Dictionary<GameObject, List<GameObject>>();
+    private readonly Queue<GameObject> _pool = new Queue<GameObject>();
+    private readonly Dictionary<GameObject, List<GameObject>> _neighborsCache = new Dictionary<GameObject, List<GameObject>>();
 
     private void Start()
     {
@@ -24,15 +24,7 @@ public class ObjectPool : MonoBehaviour
     // 获取对象
     public GameObject GetObject(Vector3 position)
     {
-        GameObject obj;
-        if (_pool.Count > 0)
-        {
-            obj = _pool.Dequeue();
-        }
-        else
-        {
-            obj = Instantiate(prefab);
-        }
+        var obj = _pool.Count > 0 ? _pool.Dequeue() : Instantiate(prefab);
         obj.SetActive(true);
         obj.transform.position = position;
         return obj;
