@@ -25,29 +25,27 @@ namespace Manager
         public float yMinLimit = -20f;
         public float yMaxLimit = 80f;
 
-        private float _x;
-        private float _y;
         private float _targetDistance;
 
         // 初始摄像机位置和角度
         private Vector3 _initialPosition;
         private Quaternion _initialRotation;
+        private Quaternion _currentRotation;
 
         private void Start()
         {
-            // 初始化角度
-            var angles = transform.eulerAngles;
-            _x = angles.y;
-            _y = angles.x;
-            _targetDistance = distance;
-
-            // 记录初始位置和旋转
-            _initialPosition = transform.position;
+            //初始化旋转
             _initialRotation = transform.rotation;
-
+            _currentRotation = _initialRotation;
+            
+            //初始化位置
+            _initialPosition = transform.position;
+            
+            // 初始化缩放
+            _targetDistance = distance;
+            
             // 计算目标物体的最大距离
             CalculateMaxDistance();
-            
             
             EventDispatcher.instance.Regist(GameEvents.OnGameCompleted, OnResetCameraPosition);
         }
@@ -79,15 +77,16 @@ namespace Manager
         {
             if (target)
             {
-                // 限制垂直旋转角度
-                _y = ClampAngle(_y, yMinLimit, yMaxLimit);
+                // 获取当前旋转的欧拉角并限制垂直角度
+                var eulerAngles = _currentRotation.eulerAngles;
+                float yAngle = Mathf.Clamp(eulerAngles.y, yMinLimit, yMaxLimit);
+                var clampedRotation = Quaternion.Euler(eulerAngles.x, yAngle, eulerAngles.z);
 
-                // 计算目标旋转
-                var targetRotation = Quaternion.Euler(_y, _x, 0);
-                var targetPosition = targetRotation * new Vector3(0.0f, 0.0f, -_targetDistance) + target.position;
+                // 计算目标位置
+                var targetPosition = clampedRotation * new Vector3(0, 0, -_targetDistance) + target.position;
 
                 // 平滑过渡
-                transform.rotation = Quaternion.Slerp(transform.rotation, targetRotation, rotationSmoothing);
+                transform.rotation = Quaternion.Slerp(transform.rotation, clampedRotation, rotationSmoothing);
                 transform.position = Vector3.Lerp(transform.position, targetPosition, positionSmoothing);
             }
         }
@@ -96,8 +95,12 @@ namespace Manager
         {
             if (Input.GetMouseButton(0))
             {
-                _x += Input.GetAxis("Mouse X") * xSpeed * Time.deltaTime;
-                _y -= Input.GetAxis("Mouse Y") * ySpeed * Time.deltaTime;
+                float dx = Input.GetAxis("Mouse X") * xSpeed * Time.deltaTime;
+                float dy = -Input.GetAxis("Mouse Y") * ySpeed * Time.deltaTime;
+
+                // 相对旋转
+                var deltaRotation = Quaternion.Euler(dy, dx, 0);
+                _currentRotation *= deltaRotation;
             }
         }
 
@@ -108,8 +111,11 @@ namespace Manager
                 var touch = Input.GetTouch(0);
                 if (touch.phase == TouchPhase.Moved)
                 {
-                    _x += touch.deltaPosition.x * xSpeed * Time.deltaTime * 0.01f;
-                    _y -= touch.deltaPosition.y * ySpeed * Time.deltaTime * 0.01f;
+                    float dx = touch.deltaPosition.x * xSpeed * Time.deltaTime * 0.01f;
+                    float dy = -touch.deltaPosition.y * ySpeed * Time.deltaTime * 0.01f;
+
+                    var deltaRotation = Quaternion.Euler(dy, dx, 0);
+                    _currentRotation *= deltaRotation;
                 }
             }
             else if (Input.touchCount == 2)
@@ -129,17 +135,22 @@ namespace Manager
 
         private void HandleKeyboardInput()
         {
-            if (Input.GetKey(KeyCode.LeftArrow) || Input.GetKey(KeyCode.A))
-                _x -= xSpeed * Time.deltaTime * 0.5f;
+            float dx = 0f;
+            float dy = 0f;
 
-            if (Input.GetKey(KeyCode.RightArrow) || Input.GetKey(KeyCode.D))
-                _x += xSpeed * Time.deltaTime * 0.5f;
+            if (Input.GetKey(KeyCode.LeftArrow) || Input.GetKey(KeyCode.A)) dx -= 1f;
+            if (Input.GetKey(KeyCode.RightArrow) || Input.GetKey(KeyCode.D)) dx += 1f;
+            if (Input.GetKey(KeyCode.UpArrow) || Input.GetKey(KeyCode.W)) dy += 1f;
+            if (Input.GetKey(KeyCode.DownArrow) || Input.GetKey(KeyCode.S)) dy -= 1f;
 
-            if (Input.GetKey(KeyCode.UpArrow) || Input.GetKey(KeyCode.W))
-                _y += ySpeed * Time.deltaTime * 0.5f;
+            if (dx != 0 || dy != 0)
+            {
+                dx *= xSpeed * Time.deltaTime * 0.5f;
+                dy *= ySpeed * Time.deltaTime * 0.5f;
 
-            if (Input.GetKey(KeyCode.DownArrow) || Input.GetKey(KeyCode.S))
-                _y -= ySpeed * Time.deltaTime * 0.5f;
+                var deltaRotation = Quaternion.Euler(dy, dx, 0);
+                _currentRotation *= deltaRotation;
+            }
         }
 
         private void HandleZoom()
@@ -148,7 +159,7 @@ namespace Manager
             if (scroll != 0.0f)
                 _targetDistance = Mathf.Clamp(_targetDistance - scroll * zoomSensitivity, minDistance, maxDistance);
 
-            // 计算实际的缩放距离
+            // 插值缩放
             distance = Mathf.Lerp(distance, _targetDistance, Time.deltaTime * zoomSensitivity);
 
             // 添加碰撞检测，确保相机不会穿越物体
@@ -168,20 +179,13 @@ namespace Manager
             }
         }
 
-        private static float ClampAngle(float angle, float min, float max)
-        {
-            if (angle < -360) angle += 360;
-            if (angle > 360) angle -= 360;
-            return Mathf.Clamp(angle, min, max);
-        }
-
         private void ResetCameraPosition()
         {
             // 重置相机位置和旋转
             transform.position = _initialPosition;
             transform.rotation = _initialRotation;
-            _x = _initialRotation.eulerAngles.y;
-            _y = _initialRotation.eulerAngles.x;
+
+            _currentRotation = _initialRotation;
             _targetDistance = distance;
         }
         
