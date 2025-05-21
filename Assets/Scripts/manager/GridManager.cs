@@ -4,6 +4,7 @@ using System.Linq;
 using DG.Tweening;
 using Enum;
 using Event;
+using fsm;
 using UnityEngine;
 using static UnityEngine.Rendering.BlendMode;
 using Random = UnityEngine.Random;
@@ -65,6 +66,15 @@ namespace Manager
 
             ClearGrid();
             GenerateGrid(width, height, depth);
+            PlaceMines();
+        }
+        
+        public void GenerateRestartGrid()
+        {
+            _isGameOver = false;
+
+            ClearGrid();
+            GenerateGrid(gridWidth, gridHeight, gridDepth);
             PlaceMines();
         }
 
@@ -315,8 +325,11 @@ namespace Manager
             {
                 yield return PlayAnimation(block, isGameOver);
             }
-            
-            ShowGameOverUI();
+
+            if (isGameOver)
+            {
+                GameStateManager.Instance.DoneGame();
+            }
         }
 
         private static object PlayAnimation(GameObject block, bool isGameOver)
@@ -339,21 +352,12 @@ namespace Manager
             _blocks.Clear();
         }
 
-        private void ShowGameOverUI()
+        public void ShowGameOverUI()
         {
-            //TODO 显示游戏结束界面
-            if (gridWidth <= 5 && !_isGameOver)
-            {
-                gridWidth++;
-                gridHeight++;
-                gridDepth++;
-                _isGameOver = !_isGameOver;
-            }
-
-            GenerateNewGrid(gridWidth, gridHeight, gridDepth);
-            
             // 触发游戏完成事件
             EventDispatcher.instance.DispatcherEvent(GameEvents.OnGameCompleted);
+            
+            GameStateManager.Instance.DoneGame();
         }
     }
 }

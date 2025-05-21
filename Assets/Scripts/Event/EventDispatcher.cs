@@ -8,8 +8,8 @@ namespace Event
 
     public class EventDispatcher
     {
-        private readonly Dictionary<string, Dictionary<int, GameplayEventHandler>> listeners = new();
-        private readonly string szErrorMessage = "DispatchEvent Error, Event:{0}, Error:{1}, {2}";
+        private readonly Dictionary<string, Dictionary<int, GameplayEventHandler>> _listeners = new();
+        private readonly string _szErrorMessage = "DispatchEvent Error, Event:{0}, Error:{1}, {2}";
 
         private static EventDispatcher s_instance;
 
@@ -31,13 +31,13 @@ namespace Event
         public void Regist(string eventName, GameplayEventHandler gameplayEventHandler)
         {
             if (gameplayEventHandler == null) return;
-            if (!listeners.ContainsKey(eventName))
-                listeners.Add(eventName, new Dictionary<int, GameplayEventHandler>());
-            var handlerDic = listeners[eventName];
+            if (!_listeners.ContainsKey(eventName))
+                _listeners.Add(eventName, new Dictionary<int, GameplayEventHandler>());
+            var handlerDic = _listeners[eventName];
             var handlerHash = gameplayEventHandler.GetHashCode();
             if (handlerDic.ContainsKey(handlerHash))
                 handlerDic.Remove(handlerHash);
-            listeners[eventName].Add(gameplayEventHandler.GetHashCode(), gameplayEventHandler);
+            _listeners[eventName].Add(gameplayEventHandler.GetHashCode(), gameplayEventHandler);
         }
 
         /// <summary>
@@ -49,10 +49,10 @@ namespace Event
         {
             if (null == gameplayEventHandler)
                 return;
-            if (listeners.ContainsKey(eventName))
+            if (_listeners.ContainsKey(eventName))
             {
-                listeners[eventName].Remove(gameplayEventHandler.GetHashCode());
-                if (null == listeners[eventName] || 0 == listeners[eventName].Count) listeners.Remove(eventName);
+                _listeners[eventName].Remove(gameplayEventHandler.GetHashCode());
+                if (null == _listeners[eventName] || 0 == _listeners[eventName].Count) _listeners.Remove(eventName);
             }
         }
 
@@ -62,9 +62,9 @@ namespace Event
         /// </summary>
         public void DispatcherEvent(string eventName, params object[] objects)
         {
-            if (listeners.ContainsKey(eventName))
+            if (_listeners.ContainsKey(eventName))
             {
-                var handlerDic = listeners[eventName];
+                var handlerDic = _listeners[eventName];
                 if (handlerDic != null && 0 < handlerDic.Count)
                 {
                     var dic = new Dictionary<int, GameplayEventHandler>(handlerDic);
@@ -75,7 +75,7 @@ namespace Event
                         }
                         catch (Exception ex)
                         {
-                            Debug.LogErrorFormat(szErrorMessage, eventName, ex.Message, ex.StackTrace);
+                            Debug.LogErrorFormat(_szErrorMessage, eventName, ex.Message, ex.StackTrace);
                         }
                 }
             }
@@ -87,7 +87,7 @@ namespace Event
         /// <param name="eventName">事件名</param>
         public void ClearEvents(string eventName)
         {
-            if (listeners.ContainsKey(eventName)) listeners.Remove(eventName);
+            if (_listeners.ContainsKey(eventName)) _listeners.Remove(eventName);
         }
     }
 }

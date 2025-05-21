@@ -8,7 +8,7 @@ namespace fsm
 
         [SerializeField] private GameObject startPage;
         [SerializeField] private GameObject playingPage;
-        // [SerializeField] private GameObject pausedPage;
+        [SerializeField] private GameObject donePage;
         
         private GameState _currentState;
         private GameObject _currentPage;
@@ -43,9 +43,9 @@ namespace fsm
                 case GameState.Playing:
                     ShowPage(playingPage);
                     break;
-                // case GameState.Paused:
-                //     ShowPage(pausedPage);
-                //     break;
+                case GameState.GameOver:
+                    ShowPage(donePage);
+                    break;
             }
         }
 
@@ -68,6 +68,11 @@ namespace fsm
         public void PauseGame()
         {
             SetGameState(GameState.Paused);
+        }
+        
+        public void DoneGame()
+        {
+            SetGameState(GameState.GameOver);
         }
 
         public void ReturnToStart()
